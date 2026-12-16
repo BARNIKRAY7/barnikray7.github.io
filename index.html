@@ -1,35 +1,900 @@
-<!-- ... existing code ... -->
-    #skill-modal.open #skill-modal-card {
-      transform: translateY(0) scale(1);
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barnik Ray — BR07 | Data Analytics &amp; Quantitative Engineering</title>
+  <meta name="description" content="Portfolio of Barnik Ray (BR07) — Data Analytics, Quantitative &amp; Construction Engineering at Jadavpur University '27." />
+
+  <!-- Google Fonts: Oswald, Cormorant Garamond, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070709',
+            carbon: '#111114',
+            ivory: '#F4F1EA',
+            ink: '#0D0D10',
+            crimson: '#E10600',
+            gold: '#F5C542',
+            steel: '#9A9AA3'
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --obsidian: #070709;
+      --carbon: #111114;
+      --ivory: #F4F1EA;
+      --crimson: #E10600;
+      --gold: #F5C542;
     }
 
-    /* =====================================================================
-       TECHNICAL STACK MATRIX CARD & LOGO MICRO-ANIMATIONS
-       ===================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--obsidian);
+      color: var(--ivory);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272d;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E10600;
+    }
+
+    /* Desktop Minimal Crimson Cursor */
+    @media (pointer: fine) {
+      #custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid #E10600;
+        border-radius: 9999px;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        mix-blend-mode: difference;
+      }
+      #custom-cursor.cursor-active {
+        width: 34px;
+        height: 34px;
+        background-color: rgba(225, 6, 0, 0.16);
+        border-color: #F5C542;
+      }
+    }
+    @media (pointer: coarse) {
+      #custom-cursor {
+        display: none !important;
+      }
+    }
+
+    /* Preloader Transition */
+    #preloader {
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s ease;
+    }
+    #preloader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Curtain Menu */
+    #curtain-menu {
+      transform: translateY(-100%);
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #curtain-menu.open {
+      transform: translateY(0);
+    }
+
+    /* Draggable BR07 Logo */
+    #draggable-logo {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 60;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      cursor: grab;
+    }
+    #draggable-logo.dragging {
+      cursor: grabbing;
+    }
+    #draggable-logo .logo-shell {
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    #draggable-logo:hover .logo-shell {
+      border-color: rgba(225, 6, 0, 0.9);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(225, 6, 0, 0.35);
+    }
+
+    /* Earth Canvas & Kolkata HUD */
+    #earth-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    #earth-stage.grabbing {
+      cursor: grabbing;
+    }
+    #kolkata-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.25s ease;
+      z-index: 20;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 197, 66, 0); }
+    }
+    .gold-dot-pulse {
+      animation: pulseGold 2s infinite;
+    }
+
+    /* Skill Matrix Card & Logo Micro-Animations */
     .skill-card {
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
                   border-color 0.28s ease,
                   box-shadow 0.28s ease;
     }
-
     .skill-card:hover {
       transform: translateY(-4px);
       border-color: rgba(225, 6, 0, 0.85);
-      box-shadow: 0 16px 36px rgba(7, 7, 9, 0.35), 0 0 24px rgba(225, 6, 0, 0.18);
+      box-shadow: 0 16px 36px rgba(7, 7, 9, 0.4), 0 0 24px rgba(225, 6, 0, 0.18);
     }
-
     .skill-logo-wrap {
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
                   box-shadow 0.3s ease;
     }
-
     .skill-card:hover .skill-logo-wrap {
       transform: scale(1.08) translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(225, 6, 0, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(225, 6, 0, 0.45);
+    }
+
+    /* Glassmorphic STACK ACCESS Modal */
+    #skill-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #skill-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #skill-modal-card {
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #skill-modal.open #skill-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Focus Filter Transition */
+    .focus-item {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .focus-item.hidden-focus {
+      display: none;
+    }
+
+    /* Subtle Telemetry Grid Background */
+    .telemetry-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
     }
   </style>
 </head>
-<!-- ... existing code ... -->
+<body class="bg-obsidian text-ivory antialiased selection:bg-crimson selection:text-white">
+
+  <!-- Desktop Minimal Crimson Cursor -->
+  <div id="custom-cursor" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       CINEMATIC BR07 PRELOADER
+       ===================================================================== -->
+  <div id="preloader" class="fixed inset-0 z-[100] bg-obsidian flex flex-col items-center justify-center px-6">
+    <div class="w-full max-w-md text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sm border border-crimson/40 bg-crimson/10 font-mono text-[10px] tracking-[0.22em] uppercase text-crimson mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-ping"></span>
+        <span>TELEMETRY INIT // KOLKATA HQ</span>
+      </div>
+      <div class="font-display text-6xl sm:text-8xl font-bold tracking-[0.14em] text-ivory leading-none">
+        BR<span class="text-crimson">07</span>
+      </div>
+      <p class="mt-3 font-serif italic text-lg sm:text-xl text-steel">
+        Barnik Ray &mdash; Data Analytics &amp; Quantitative Engineering
+      </p>
+
+      <!-- Progress Bar -->
+      <div class="mt-8 w-full h-1 bg-white/10 rounded-full overflow-hidden">
+        <div id="preloader-bar" class="h-full bg-gradient-to-r from-crimson via-red-500 to-gold w-0 transition-all duration-150"></div>
+      </div>
+      <div class="mt-3 flex items-center justify-between font-mono text-[11px] tracking-[0.16em] text-steel uppercase">
+        <span id="preloader-status">LOADING 3D EARTH...</span>
+        <span id="preloader-pct">00%</span>
+      </div>
+
+      <button
+        id="preloader-skip"
+        type="button"
+        class="mt-8 px-5 py-2 rounded-sm border border-white/20 hover:border-crimson text-xs font-mono tracking-[0.18em] uppercase text-ivory/80 hover:text-white transition-colors"
+      >
+        Skip Intro &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DYNAMIC DRAGGABLE BR07 FLOATING LOGO
+       ===================================================================== -->
+  <div id="draggable-logo" role="region" aria-label="Draggable BR07 Logo">
+    <div class="logo-shell flex items-center gap-2 px-3.5 py-2 rounded-sm bg-carbon/90 backdrop-blur-md border border-white/15 shadow-2xl">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-crimson"></span>
+        <span class="font-display text-xl font-bold tracking-[0.14em] text-ivory leading-none">
+          BR<span class="text-crimson">07</span>
+        </span>
+      </div>
+      <span class="hidden sm:inline-block h-4 w-px bg-white/15"></span>
+      <span class="hidden sm:inline-block font-mono text-[9px] tracking-[0.16em] uppercase text-steel">
+        DRAG
+      </span>
+      <button
+        id="logo-dock-btn"
+        type="button"
+        title="Dock logo back to top-left"
+        aria-label="Reset logo position"
+        class="hidden ml-1 w-6 h-6 rounded-sm bg-white/10 hover:bg-crimson text-ivory text-xs flex items-center justify-center transition-colors"
+      >
+        &#8634;
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOP-RIGHT HEADER CONTROLS (FOCUS SWITCHER + CURTAIN MENU TOGGLE)
+       ===================================================================== -->
+  <header class="fixed top-4 right-4 sm:top-5 sm:right-6 z-50 flex items-center gap-2.5">
+    <!-- Desktop Focus Switcher -->
+    <div class="hidden md:flex items-center bg-carbon/90 backdrop-blur-md border border-white/15 rounded-sm p-1 shadow-xl" role="group" aria-label="Switch Portfolio Focus">
+      <button type="button" data-focus="all" class="focus-btn px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.14em] uppercase bg-crimson text-white transition-colors">
+        All
+      </button>
+      <button type="button" data-focus="data" class="focus-btn px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.14em] uppercase text-steel hover:text-ivory transition-colors">
+        Data &amp; AI
+      </button>
+      <button type="button" data-focus="eng" class="focus-btn px-3 py-1.5 rounded-sm font-mono text-[10px] tracking-[0.14em] uppercase text-steel hover:text-ivory transition-colors">
+        Eng &amp; Lead
+      </button>
+    </div>
+
+    <!-- Menu Toggle Button -->
+    <button
+      id="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="curtain-menu"
+      class="flex items-center gap-2.5 px-4 py-2.5 rounded-sm bg-carbon/90 backdrop-blur-md border border-white/15 hover:border-crimson text-ivory transition-colors shadow-xl"
+    >
+      <span id="menu-toggle-label" class="font-mono text-[11px] tracking-[0.18em] uppercase">Menu</span>
+      <span class="flex flex-col gap-1 w-4">
+        <span class="block h-0.5 w-full bg-ivory transition-transform"></span>
+        <span class="block h-0.5 w-3/4 bg-crimson ml-auto transition-transform"></span>
+      </span>
+    </button>
+  </header>
+
+  <!-- =====================================================================
+       FULLSCREEN CURTAIN NAVIGATION MENU
+       ===================================================================== -->
+  <nav id="curtain-menu" aria-label="Primary Navigation" class="fixed inset-0 z-40 bg-obsidian/98 backdrop-blur-xl flex flex-col justify-between px-6 sm:px-14 py-24 overflow-y-auto">
+    <div class="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center my-auto">
+      <!-- Chapters -->
+      <div class="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
+        <span class="font-mono text-[11px] tracking-[0.22em] uppercase text-crimson mb-2">
+          CHAPTER INDEX // 01 &mdash; 05
+        </span>
+        <a href="#hero" class="curtain-link group flex items-baseline gap-4 py-1">
+          <span class="font-mono text-xs text-crimson">01</span>
+          <span class="font-display text-4xl sm:text-6xl uppercase tracking-wide text-ivory group-hover:text-crimson transition-colors">Telemetry Hero</span>
+        </a>
+        <a href="#track-record" class="curtain-link group flex items-baseline gap-4 py-1">
+          <span class="font-mono text-xs text-crimson">02</span>
+          <span class="font-display text-4xl sm:text-6xl uppercase tracking-wide text-ivory group-hover:text-crimson transition-colors">Profile &amp; Track Record</span>
+        </a>
+        <a href="#projects" class="curtain-link group flex items-baseline gap-4 py-1">
+          <span class="font-mono text-xs text-crimson">03</span>
+          <span class="font-display text-4xl sm:text-6xl uppercase tracking-wide text-ivory group-hover:text-crimson transition-colors">Featured Projects</span>
+        </a>
+        <a href="#skills" class="curtain-link group flex items-baseline gap-4 py-1">
+          <span class="font-mono text-xs text-crimson">04</span>
+          <span class="font-display text-4xl sm:text-6xl uppercase tracking-wide text-ivory group-hover:text-crimson transition-colors">Tech Stack &amp; Credentials</span>
+        </a>
+        <a href="#contact" class="curtain-link group flex items-baseline gap-4 py-1">
+          <span class="font-mono text-xs text-crimson">05</span>
+          <span class="font-display text-4xl sm:text-6xl uppercase tracking-wide text-ivory group-hover:text-crimson transition-colors">Contact &amp; Dispatch</span>
+        </a>
+      </div>
+
+      <!-- Direct Links & Mobile Focus Switcher -->
+      <div class="lg:col-span-5 flex flex-col gap-8 border-t lg:border-t-0 lg:border-l border-white/10 pt-8 lg:pt-0 lg:pl-10">
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-steel block mb-3">
+            Switch Focus Filter
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-focus="all" class="focus-btn px-3.5 py-2 rounded-sm font-mono text-[10px] tracking-[0.14em] uppercase bg-crimson text-white transition-colors">
+              All
+            </button>
+            <button type="button" data-focus="data" class="focus-btn px-3.5 py-2 rounded-sm font-mono text-[10px] tracking-[0.14em] uppercase border border-white/15 text-steel hover:text-ivory transition-colors">
+              Data &amp; AI
+            </button>
+            <button type="button" data-focus="eng" class="focus-btn px-3.5 py-2 rounded-sm font-mono text-[10px] tracking-[0.14em] uppercase border border-white/15 text-steel hover:text-ivory transition-colors">
+              Engineering &amp; Leadership
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-steel block mb-3">
+            Verified Channels
+          </span>
+          <div class="flex flex-col gap-3 font-mono text-sm">
+            <a href="https://github.com/BARNIKRAY7" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-crimson transition-colors">
+              GitHub &mdash; BARNIKRAY7 &nearr;
+            </a>
+            <a href="https://www.linkedin.com/in/barnik-ray-br7/" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-crimson transition-colors">
+              LinkedIn &mdash; barnik-ray-br7 &nearr;
+            </a>
+            <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-crimson transition-colors">
+              Resume &mdash; resume.pdf &nearr;
+            </a>
+            <a href="mailto:raybarnik@gmail.com" class="text-ivory hover:text-crimson transition-colors">
+              Email &mdash; raybarnik@gmail.com &nearr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl w-full mx-auto pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-steel uppercase tracking-[0.14em]">
+      <span>KOLKATA, INDIA &bull; 22.5726&deg; N, 88.3639&deg; E</span>
+      <span>BR07 // JADAVPUR UNIVERSITY &apos;27</span>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       STICKY RIGHT-SIDE CHAPTER NAVIGATION RAIL (01 - 05)
+       ===================================================================== -->
+  <aside aria-label="Chapter Progress Rail" class="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-4">
+    <a href="#hero" data-rail="hero" class="rail-link group flex items-center gap-2.5 font-mono text-[10px] tracking-[0.16em] text-crimson">
+      <span class="opacity-0 group-hover:opacity-100 transition-opacity uppercase text-ivory">Hero</span>
+      <span>01</span>
+      <span class="rail-bar w-6 h-0.5 bg-crimson transition-all"></span>
+    </a>
+    <a href="#track-record" data-rail="track-record" class="rail-link group flex items-center gap-2.5 font-mono text-[10px] tracking-[0.16em] text-steel hover:text-ivory">
+      <span class="opacity-0 group-hover:opacity-100 transition-opacity uppercase text-ivory">Profile</span>
+      <span>02</span>
+      <span class="rail-bar w-3 h-0.5 bg-white/30 transition-all"></span>
+    </a>
+    <a href="#projects" data-rail="projects" class="rail-link group flex items-center gap-2.5 font-mono text-[10px] tracking-[0.16em] text-steel hover:text-ivory">
+      <span class="opacity-0 group-hover:opacity-100 transition-opacity uppercase text-ivory">Projects</span>
+      <span>03</span>
+      <span class="rail-bar w-3 h-0.5 bg-white/30 transition-all"></span>
+    </a>
+    <a href="#skills" data-rail="skills" class="rail-link group flex items-center gap-2.5 font-mono text-[10px] tracking-[0.16em] text-steel hover:text-ivory">
+      <span class="opacity-0 group-hover:opacity-100 transition-opacity uppercase text-ivory">Stack</span>
+      <span>04</span>
+      <span class="rail-bar w-3 h-0.5 bg-white/30 transition-all"></span>
+    </a>
+    <a href="#contact" data-rail="contact" class="rail-link group flex items-center gap-2.5 font-mono text-[10px] tracking-[0.16em] text-steel hover:text-ivory">
+      <span class="opacity-0 group-hover:opacity-100 transition-opacity uppercase text-ivory">Contact</span>
+      <span>05</span>
+      <span class="rail-bar w-3 h-0.5 bg-white/30 transition-all"></span>
+    </a>
+  </aside>
+
+  <main>
+    <!-- ===================================================================
+         CHAPTER 01 — INTERACTIVE 3D ROTATING EARTH HERO
+         =================================================================== -->
+    <section id="hero" class="relative min-h-screen flex items-center bg-obsidian telemetry-grid overflow-hidden pt-24 pb-16">
+      <!-- Subtle Crimson Ambient Glow -->
+      <div class="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-crimson/10 blur-[120px]"></div>
+      <div class="pointer-events-none absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-gold/5 blur-[130px]"></div>
+
+      <div class="max-w-7xl w-full mx-auto px-5 sm:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
+        <!-- Left Editorial Identity Column -->
+        <div class="lg:col-span-6 order-2 lg:order-1">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-sm bg-carbon border border-white/10 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-gold mb-6">
+            <span class="w-2 h-2 rounded-full bg-gold gold-dot-pulse"></span>
+            <span>CH. 01 // KOLKATA, INDIA &bull; 22.57&deg;N 88.36&deg;E</span>
+          </div>
+
+          <h1 class="font-display text-6xl sm:text-7xl xl:text-8xl font-bold uppercase tracking-tight text-ivory leading-[0.92]">
+            BARNIK <span class="text-crimson">RAY</span>
+          </h1>
+
+          <p class="mt-4 font-serif italic text-2xl sm:text-3xl text-ivory/90 leading-snug">
+            Precision Analytics, Quantitative Modeling &amp; Infrastructure Systems.
+          </p>
+
+          <p class="mt-4 font-mono text-[11px] sm:text-xs tracking-[0.16em] uppercase text-steel leading-relaxed">
+            DATA ANALYTICS &middot; QUANTITATIVE &amp; CONSTRUCTION ENGINEERING &middot; JADAVPUR UNIVERSITY &apos;27
+          </p>
+
+          <!-- Primary CTAs -->
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              class="px-6 py-3.5 rounded-sm bg-crimson hover:bg-red-700 text-white font-mono text-xs tracking-[0.18em] uppercase font-semibold transition-colors shadow-lg shadow-crimson/25"
+            >
+              Explore Work &rarr;
+            </a>
+            <a
+              href="resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-6 py-3.5 rounded-sm bg-carbon hover:bg-white/10 border border-white/20 text-ivory font-mono text-xs tracking-[0.18em] uppercase transition-colors"
+            >
+              Resume (PDF) &nearr;
+            </a>
+            <a
+              href="https://github.com/BARNIKRAY7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-3.5 rounded-sm border border-white/15 hover:border-crimson text-steel hover:text-ivory font-mono text-xs tracking-[0.14em] uppercase transition-colors"
+            >
+              GitHub &nearr;
+            </a>
+            <a
+              href="https://www.linkedin.com/in/barnik-ray-br7/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-3.5 rounded-sm border border-white/15 hover:border-crimson text-steel hover:text-ivory font-mono text-xs tracking-[0.14em] uppercase transition-colors"
+            >
+              LinkedIn &nearr;
+            </a>
+          </div>
+
+          <!-- Telemetry Strip -->
+          <div class="mt-10 pt-6 border-t border-white/10 grid grid-cols-3 gap-4">
+            <div>
+              <div class="font-display text-2xl sm:text-3xl text-ivory">15<span class="text-crimson">+</span></div>
+              <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel mt-0.5">Tech Stack</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl sm:text-3xl text-ivory">NITI</div>
+              <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel mt-0.5">AIM Recognized</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl sm:text-3xl text-ivory">JU <span class="text-crimson">&apos;27</span></div>
+              <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel mt-0.5">B.E. Construction</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Rotating Earth Column -->
+        <div class="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center">
+          <div class="relative w-full h-[360px] sm:h-[460px] lg:h-[540px] rounded-sm border border-white/10 bg-carbon/40 backdrop-blur-sm overflow-hidden shadow-2xl">
+            <!-- Three.js Canvas Mount -->
+            <div id="earth-stage" aria-label="Interactive 3D Earth with Kolkata Highlight"></div>
+
+            <!-- 3D-to-2D Projected Golden Kolkata HUD Callout -->
+            <div id="kolkata-hud" class="px-3 py-1.5 rounded-sm bg-obsidian/90 border border-gold/70 shadow-lg backdrop-blur-md">
+              <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] uppercase text-gold whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold gold-dot-pulse"></span>
+                <span>KOLKATA, IN &middot; 22.57&deg;N 88.36&deg;E &middot; HQ</span>
+              </div>
+            </div>
+
+            <!-- Top-Left Earth Telemetry Label -->
+            <div class="pointer-events-none absolute top-3.5 left-4 font-mono text-[10px] tracking-[0.16em] uppercase text-steel">
+              LIVE ORBITAL TELEMETRY // DRAG TO ROTATE
+            </div>
+
+            <!-- Bottom Controls Bar -->
+            <div class="absolute bottom-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2 z-20">
+              <div class="flex items-center gap-2">
+                <button
+                  id="btn-focus-kolkata"
+                  type="button"
+                  class="px-3.5 py-2 rounded-sm bg-gold/15 hover:bg-gold/25 border border-gold/60 text-gold font-mono text-[10px] tracking-[0.15em] uppercase transition-colors"
+                >
+                  &#9678; Focus Kolkata
+                </button>
+                <button
+                  id="btn-toggle-earth"
+                  type="button"
+                  class="px-3.5 py-2 rounded-sm bg-obsidian/80 hover:bg-white/10 border border-white/20 text-ivory font-mono text-[10px] tracking-[0.15em] uppercase transition-colors"
+                >
+                  &#10074;&#10074; Pause
+                </button>
+              </div>
+              <span class="hidden sm:inline-block font-mono text-[10px] tracking-[0.14em] uppercase text-steel">
+                THREE.JS // PROCEDURAL 2K
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHAPTER 02 — PROFILE, EXPERIENCE & LEADERSHIP (IVORY CONTRAST BAND)
+         =================================================================== -->
+    <section id="track-record" class="bg-ivory text-ink py-24 sm:py-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-ink/15">
+          <div>
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-crimson font-semibold">
+              CH. 02 // PROFILE &amp; TRACK RECORD
+            </span>
+            <h2 class="mt-2 font-display text-4xl sm:text-6xl uppercase tracking-tight text-ink leading-none">
+              Education, Experience &amp; <span class="font-serif italic font-normal text-crimson">Leadership</span>
+            </h2>
+          </div>
+          <p class="max-w-md text-sm text-ink/75 leading-relaxed">
+            Bridging quantitative financial analytics, statistical research, and core infrastructure engineering with campus-wide leadership at Jadavpur University.
+          </p>
+        </div>
+
+        <!-- Education Highlight Banner -->
+        <div class="mt-10 p-6 sm:p-8 rounded-sm bg-ink text-ivory border border-ink shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-crimson">
+              ACADEMIC FOUNDATION
+            </span>
+            <h3 class="mt-1.5 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ivory">
+              B.E. in Construction Engineering
+            </h3>
+            <p class="mt-1 font-serif italic text-lg text-steel">
+              Jadavpur University, Kolkata
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-3.5 py-2 rounded-sm bg-white/5 border border-white/15 font-mono text-xs tracking-[0.14em] uppercase text-gold">
+              Expected Graduation: 2027
+            </span>
+            <span class="px-3.5 py-2 rounded-sm bg-crimson/15 border border-crimson/40 font-mono text-xs tracking-[0.14em] uppercase text-crimson">
+              Kolkata, India
+            </span>
+          </div>
+        </div>
+
+        <!-- Experience & Leadership Grid (Filtered by Switch Focus) -->
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 1. Bluestock Fintech -->
+          <article class="focus-item p-6 sm:p-7 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors shadow-sm" data-focus-group="data">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+              <span class="px-2.5 py-1 rounded-sm bg-crimson/10 text-crimson font-semibold">Data &amp; AI</span>
+              <span class="text-ink/60">Mid-2026 &middot; Remote</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase tracking-wide text-ink">
+              Data Analyst Intern
+            </h3>
+            <p class="font-serif italic text-lg text-ink/80">Bluestock Fintech</p>
+            <p class="mt-3 text-sm text-ink/75 leading-relaxed">
+              Built Python analytical pipelines and interactive Power BI dashboards to evaluate financial market datasets, streamline KPI reporting, and surface actionable equity insights.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Python</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Power BI</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Market Analytics</span>
+            </div>
+          </article>
+
+          <!-- 2. Voluntary Researcher — NJIT -->
+          <article class="focus-item p-6 sm:p-7 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors shadow-sm" data-focus-group="data eng">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+              <span class="px-2.5 py-1 rounded-sm bg-ink text-ivory font-semibold">Research &middot; SEM</span>
+              <span class="text-ink/60">2026 &ndash; Present</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase tracking-wide text-ink">
+              Voluntary Researcher
+            </h3>
+            <p class="font-serif italic text-lg text-ink/80">New Jersey Institute of Technology (NJIT)</p>
+            <p class="mt-3 text-sm text-ink/75 leading-relaxed">
+              Applying Partial Least Squares Structural Equation Modeling (PLS-SEM) in SmartPLS to quantify latent drivers of construction project delays and administrative workflow bottlenecks.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">SmartPLS</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">PLS-SEM</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Delay Analysis</span>
+            </div>
+          </article>
+
+          <!-- 3. Core Placement Coordinator (CPC) -->
+          <article class="focus-item p-6 sm:p-7 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors shadow-sm" data-focus-group="eng">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+              <span class="px-2.5 py-1 rounded-sm bg-ink/10 text-ink font-semibold">Leadership</span>
+              <span class="text-ink/60">2026 &ndash; 2027</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase tracking-wide text-ink">
+              Core Placement Coordinator (CPC) &amp; SPOC
+            </h3>
+            <p class="font-serif italic text-lg text-ink/80">Jadavpur University Placement Team</p>
+            <p class="mt-3 text-sm text-ink/75 leading-relaxed">
+              Leading corporate outreach, coordinating end-to-end campus recruitment drives, and managing candidate shortlists as Single Point of Contact (SPOC) for visiting recruiters.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Corporate Outreach</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Recruitment Ops</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">SPOC</span>
+            </div>
+          </article>
+
+          <!-- 4. Industrial Trainee — CPWD -->
+          <article class="focus-item p-6 sm:p-7 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors shadow-sm" data-focus-group="eng">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+              <span class="px-2.5 py-1 rounded-sm bg-ink/10 text-ink font-semibold">Core Engineering</span>
+              <span class="text-ink/60">Jun &ndash; Jul 2025</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase tracking-wide text-ink">
+              Industrial Trainee
+            </h3>
+            <p class="font-serif italic text-lg text-ink/80">Central Public Works Department (CPWD)</p>
+            <p class="mt-3 text-sm text-ink/75 leading-relaxed">
+              Completed hands-on site engineering training covering structural execution, reinforcement inspection, and construction methodologies for a G+11 residential building project.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">G+11 Residential</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">Site Engineering</span>
+              <span class="px-2.5 py-1 rounded-sm bg-ink/5 text-ink/80">AutoCAD</span>
+            </div>
+          </article>
+
+          <!-- 5. Campus Leadership (Full Width) -->
+          <article class="focus-item md:col-span-2 p-6 sm:p-8 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors shadow-sm" data-focus-group="eng">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+              <span class="px-2.5 py-1 rounded-sm bg-crimson/10 text-crimson font-semibold">Campus Leadership &amp; Sponsorships</span>
+              <span class="text-ink/60">Jadavpur University</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ink">
+              Executive Committees &amp; Corporate Partnerships
+            </h3>
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-sm bg-ivory border border-ink/10">
+                <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-crimson font-semibold">JU ACM Student Chapter</div>
+                <div class="mt-1 font-display text-lg uppercase text-ink">Sponsorship Secretary</div>
+                <p class="mt-1 text-xs text-ink/70">Led partner acquisition for Synchronicity S2.</p>
+              </div>
+              <div class="p-4 rounded-sm bg-ivory border border-ink/10">
+                <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-crimson font-semibold">F.E.T.S.U.</div>
+                <div class="mt-1 font-display text-lg uppercase text-ink">Srijan &apos;26 Sponsorship</div>
+                <p class="mt-1 text-xs text-ink/70">Corporate sponsorship strategy for JU&apos;s flagship techno-management fest.</p>
+              </div>
+              <div class="p-4 rounded-sm bg-ivory border border-ink/10">
+                <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-crimson font-semibold">JU E-Cell</div>
+                <div class="mt-1 font-display text-lg uppercase text-ink">Core &amp; Sponsorship Lead</div>
+                <p class="mt-1 text-xs text-ink/70">Delivered 30% of corporate sponsorships for E-Summit &apos;25.</p>
+              </div>
+              <div class="p-4 rounded-sm bg-ivory border border-ink/10">
+                <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-crimson font-semibold">Departmental Fest</div>
+                <div class="mt-1 font-display text-lg uppercase text-ink">Sthapna &apos;25 Organizing</div>
+                <p class="mt-1 text-xs text-ink/70">Coordinated event operations and technical execution.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHAPTER 03 — FEATURED PROJECTS (OBSIDIAN SECTION)
+         =================================================================== -->
+    <section id="projects" class="bg-obsidian text-ivory py-24 sm:py-32 telemetry-grid">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-white/10">
+          <div>
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-crimson">
+              CH. 03 // TELEMETRY ARCHIVE
+            </span>
+            <h2 class="mt-2 font-display text-4xl sm:text-6xl uppercase tracking-tight text-ivory leading-none">
+              Featured <span class="font-serif italic font-normal text-crimson">Projects</span>
+            </h2>
+          </div>
+          <p class="max-w-md text-sm text-steel leading-relaxed">
+            Production-ready repositories, national-level innovation credentials, and ongoing quantitative research.
+          </p>
+        </div>
+
+        <!-- 4 Editorial Telemetry Project Cards -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Project 1 -->
+          <article class="focus-item group p-6 sm:p-8 rounded-sm bg-carbon border border-white/10 hover:border-crimson transition-all flex flex-col justify-between" data-focus-group="data">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <span class="text-crimson">PRJ-01 // DATA &amp; AI</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 text-steel">Time-Series ML</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ivory group-hover:text-white">
+                Cryptocurrency Volatility Forecasting
+              </h3>
+              <p class="mt-3 text-sm text-steel leading-relaxed">
+                End-to-end volatility forecasting pipeline combining exploratory time-series analysis, feature engineering, TensorFlow neural architectures, and Scikit-learn evaluation diagnostics.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">TensorFlow</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">Scikit-learn</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">Time-Series EDA</span>
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between">
+              <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel">GitHub Repository</span>
+              <a
+                href="https://github.com/BARNIKRAY7/Cryptocurrency-Volatility-Prediction-2"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] uppercase text-crimson hover:text-gold transition-colors font-semibold"
+              >
+                View Repository &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- Project 2 -->
+          <article class="focus-item group p-6 sm:p-8 rounded-sm bg-carbon border border-white/10 hover:border-crimson transition-all flex flex-col justify-between" data-focus-group="data">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <span class="text-crimson">PRJ-02 // DATA &amp; AI</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 text-steel">SQL &amp; BI</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ivory group-hover:text-white">
+                Atliq Hardwares FMCG Sales Analytics
+              </h3>
+              <p class="mt-3 text-sm text-steel leading-relaxed">
+                Executive ad-hoc KPI reporting across multi-table consumer goods datasets using optimized MySQL queries, Common Table Expressions (CTEs), and window functions.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">MySQL</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">CTEs &amp; Windows</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">Ad-hoc KPIs</span>
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between">
+              <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel">GitHub Repository</span>
+              <a
+                href="https://github.com/BARNIKRAY7/Consumer-Goods-Insights-and-Adhoc-queries"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] uppercase text-crimson hover:text-gold transition-colors font-semibold"
+              >
+                View Repository &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- Project 3 -->
+          <article class="focus-item group p-6 sm:p-8 rounded-sm bg-carbon border border-white/10 hover:border-gold/70 transition-all flex flex-col justify-between" data-focus-group="eng">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <span class="text-gold">PRJ-03 // ENGINEERING &amp; LEADERSHIP</span>
+                <span class="px-2.5 py-1 rounded-sm bg-gold/10 text-gold">May 2026</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ivory group-hover:text-white">
+                NITI Aayog Recognized Tech Innovation
+              </h3>
+              <p class="mt-3 text-sm text-steel leading-relaxed">
+                Earned national-level recognition under NITI Aayog&apos;s Atal Innovation Mission (AIM) for applied technology innovation and scalable engineering problem-solving.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+                <span class="px-2.5 py-1 rounded-sm bg-gold/10 border border-gold/30 text-gold">Atal Innovation Mission</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">National Recognition</span>
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between">
+              <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel">Hyperstack Credential</span>
+              <a
+                href="https://hyperstack.id/credential/52cfa64f-8fb5-423b-90fb-fb6a02efa3da"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] uppercase text-gold hover:text-white transition-colors font-semibold"
+              >
+                Verify Credential &nearr;
+              </a>
+            </div>
+          </article>
+
+          <!-- Project 4 -->
+          <article class="focus-item group p-6 sm:p-8 rounded-sm bg-carbon border border-white/10 hover:border-crimson transition-all flex flex-col justify-between" data-focus-group="eng data">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <span class="text-crimson">PRJ-04 // ENGINEERING &amp; LEADERSHIP</span>
+                <span class="px-2.5 py-1 rounded-sm bg-crimson/15 text-crimson">Ongoing Research (NJIT)</span>
+              </div>
+              <h3 class="mt-4 font-display text-2xl sm:text-3xl uppercase tracking-wide text-ivory group-hover:text-white">
+                NJIT Construction Delay &amp; Workflow SEM Study
+              </h3>
+              <p class="mt-3 text-sm text-steel leading-relaxed">
+                Statistical modeling of construction schedule overruns and administrative workflows using Partial Least Squares Structural Equation Modeling (PLS-SEM) in SmartPLS.
+              </p>
+              <div class="mt-5 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">SmartPLS</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">PLS-SEM</span>
+                <span class="px-2.5 py-1 rounded-sm bg-white/5 border border-white/10 text-ivory/80">Infrastructure Systems</span>
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between">
+              <span class="font-mono text-[10px] tracking-[0.14em] uppercase text-steel">Research Status</span>
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-crimson/15 border border-crimson/40 font-mono text-[10px] tracking-[0.16em] uppercase text-crimson">
+                <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse"></span>
+                Ongoing Research (NJIT)
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHAPTER 04 — INTERACTIVE 15-SKILL MATRIX (OFFICIAL BRAND LOGOS)
+         =================================================================== -->
+    <section id="skills" class="bg-ivory text-ink py-24 sm:py-32">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10">
+        <!-- Section Header + Category Filter Tabs -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-ink/15">
+          <div>
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-crimson font-semibold">
+              CH. 04 // INTERACTIVE TECHNICAL STACK MATRIX
+            </span>
+            <h2 class="mt-2 font-display text-4xl sm:text-6xl uppercase tracking-tight text-ink leading-none">
+              Skills &amp; <span class="font-serif italic font-normal text-crimson">Credentials</span>
+            </h2>
+            <p class="mt-3 text-sm text-ink/75 max-w-xl">
+              Click any technology logo or card to launch the <strong class="font-mono text-xs uppercase text-crimson">STACK ACCESS</strong> telemetry inspector with capabilities, applied work, and verifiable snippets.
+            </p>
+          </div>
+
           <!-- Skill Category Filter Tabs -->
           <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter Technical Stack">
             <button type="button" data-skill-tab="All" class="skill-tab px-4 py-2 rounded-sm font-mono text-[11px] tracking-[0.14em] uppercase bg-ink text-ivory border border-ink transition-colors">
@@ -48,40 +913,933 @@
         </div>
 
         <!-- 15 Interactive Official-Logo Skill Cards Grid -->
-        <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="skills-grid" class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-        <!-- Verified Certifications Grid -->
-<!-- ... existing code ... -->
+        <!-- Verified Certifications Subsection -->
+        <div class="mt-20 pt-12 border-t border-ink/15">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-crimson font-semibold">
+                VERIFIED CREDENTIALS
+              </span>
+              <h3 class="mt-1 font-display text-3xl sm:text-4xl uppercase tracking-tight text-ink">
+                Certifications &amp; Programs
+              </h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- McKinsey Forward -->
+            <div class="p-6 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors flex flex-col justify-between gap-4">
+              <div>
+                <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-crimson font-semibold">
+                  McKinsey &amp; Company
+                </div>
+                <h4 class="mt-1.5 font-display text-2xl uppercase text-ink">
+                  McKinsey Forward Program
+                </h4>
+                <p class="mt-1.5 text-sm text-ink/75">
+                  Structured problem-solving, analytical communication, and adaptive leadership credential verified on Credly.
+                </p>
+              </div>
+              <a
+                href="https://www.credly.com/badges/660782f9-89ba-4f24-8dc9-6ffabcdbd836/linked_in_profile"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.15em] uppercase text-crimson hover:text-ink font-semibold transition-colors"
+              >
+                Verify Credly Badge &nearr;
+              </a>
+            </div>
+
+            <!-- PW Skills & PwC / NSDC -->
+            <div class="p-6 rounded-sm bg-white border border-ink/15 hover:border-crimson transition-colors flex flex-col justify-between gap-4">
+              <div>
+                <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-crimson font-semibold">
+                  PW Skills &amp; PwC / NSDC
+                </div>
+                <h4 class="mt-1.5 font-display text-2xl uppercase text-ink">
+                  Data Analytics Career Path
+                </h4>
+                <p class="mt-1.5 text-sm text-ink/75">
+                  Comprehensive certification covering Python, SQL, Power BI, Tableau, Excel, and end-to-end business analytics.
+                </p>
+              </div>
+              <a
+                href="https://pwskills.com/learn/certificate/52d3c675-8411-43ab-9ed5-634eadaac559/?isCareerPath=true"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.15em] uppercase text-crimson hover:text-ink font-semibold transition-colors"
+              >
+                View Certificate &nearr;
+              </a>
+            </div>
+
+            <!-- Finlatics -->
+            <div class="p-6 rounded-sm bg-white border border-ink/15 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-ink/60 font-semibold">
+                  Finlatics
+                </div>
+                <h4 class="mt-1.5 font-display text-2xl uppercase text-ink">
+                  Data Science &amp; Equity Research
+                </h4>
+                <p class="mt-1.5 text-sm text-ink/75">
+                  Applied quantitative portfolio management and equity valuation across BSE 500 constituents.
+                </p>
+              </div>
+              <span class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/60">
+                BSE 500 Portfolio Management
+              </span>
+            </div>
+
+            <!-- Google Analytics -->
+            <div class="p-6 rounded-sm bg-white border border-ink/15 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-mono text-[10px] tracking-[0.16em] uppercase text-ink/60 font-semibold">
+                  Google
+                </div>
+                <h4 class="mt-1.5 font-display text-2xl uppercase text-ink">
+                  Google Analytics Certification
+                </h4>
+                <p class="mt-1.5 text-sm text-ink/75">
+                  Digital telemetry, GA4 event tracking, funnel diagnostics, and conversion attribution.
+                </p>
+              </div>
+              <span class="font-mono text-[10px] tracking-[0.15em] uppercase text-ink/60">
+                GA4 Measurement Credential
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHAPTER 05 — CONTACT & FOOTER (OBSIDIAN CLOSING)
+         =================================================================== -->
+    <footer id="contact" class="bg-obsidian text-ivory pt-24 pb-12 border-t border-white/10 telemetry-grid">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end pb-16 border-b border-white/10">
+          <div class="lg:col-span-7">
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-crimson">
+              CH. 05 // DISPATCH &amp; COLLABORATION
+            </span>
+            <h2 class="mt-3 font-display text-5xl sm:text-7xl uppercase tracking-tight text-ivory leading-[0.95]">
+              Ready for <span class="font-serif italic font-normal text-crimson">Impact</span>.
+            </h2>
+            <p class="mt-4 text-sm sm:text-base text-steel max-w-xl leading-relaxed">
+              Open to Data Analytics, Quantitative Research, and Engineering roles. Reach out directly from Kolkata HQ or inspect my repositories and resume below.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="flex flex-wrap gap-3">
+              <a
+                href="mailto:raybarnik@gmail.com"
+                class="flex-1 text-center px-6 py-4 rounded-sm bg-crimson hover:bg-red-700 text-white font-mono text-xs tracking-[0.18em] uppercase font-semibold transition-colors"
+              >
+                Email Barnik &nearr;
+              </a>
+              <button
+                id="copy-email-btn"
+                type="button"
+                class="px-5 py-4 rounded-sm bg-carbon hover:bg-white/10 border border-white/20 text-ivory font-mono text-xs tracking-[0.16em] uppercase transition-colors"
+              >
+                Copy Email
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <a
+                href="https://github.com/BARNIKRAY7"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-center py-3 rounded-sm bg-carbon border border-white/10 hover:border-crimson font-mono text-[11px] tracking-[0.14em] uppercase text-ivory transition-colors"
+              >
+                GitHub &nearr;
+              </a>
+              <a
+                href="https://www.linkedin.com/in/barnik-ray-br7/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-center py-3 rounded-sm bg-carbon border border-white/10 hover:border-crimson font-mono text-[11px] tracking-[0.14em] uppercase text-ivory transition-colors"
+              >
+                LinkedIn &nearr;
+              </a>
+              <a
+                href="resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-center py-3 rounded-sm bg-carbon border border-white/10 hover:border-gold font-mono text-[11px] tracking-[0.14em] uppercase text-gold transition-colors"
+              >
+                Resume &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] tracking-[0.15em] uppercase text-steel">
+          <span>&copy; 2026 BARNIK RAY (BR07) &bull; KOLKATA, INDIA</span>
+          <span>raybarnik@gmail.com</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =====================================================================
+       GLASSMORPHIC LOGIN-STYLE "STACK ACCESS" SKILL INSPECTOR MODAL
+       ===================================================================== -->
+  <div
+    id="skill-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-skill-title"
+    class="fixed inset-0 z-[80] bg-obsidian/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+  >
+    <div id="skill-modal-card" class="w-full max-w-2xl rounded-sm bg-carbon/95 border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Top Telemetry Bar -->
+      <div class="px-5 sm:px-7 py-3.5 bg-obsidian/90 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-steel">
+          <span class="w-2 h-2 rounded-full bg-crimson"></span>
+          <span id="modal-module-code">STACK ACCESS // BR07-PY-01</span>
+        </div>
+        <button
+          id="modal-close-btn"
+          type="button"
+          aria-label="Close skill inspector"
+          class="px-2.5 py-1 rounded-sm border border-white/15 hover:border-crimson font-mono text-[11px] uppercase text-ivory hover:text-crimson transition-colors"
+        >
+          ESC &times;
+        </button>
+      </div>
+
       <!-- Modal Identity Banner -->
       <div class="px-5 sm:px-7 pt-6 pb-5 border-b border-white/10 bg-gradient-to-b from-white/[0.03] to-transparent">
         <div class="flex items-start gap-4">
-          <!-- Official Brand Logo Showcase in Modal Header -->
           <div id="modal-skill-logo" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-[#F8F7F4] border border-white/20 shadow-lg flex items-center justify-center p-2.5 shrink-0"></div>
-
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="modal-category-pill" class="px-2.5 py-1 rounded-sm bg-crimson/15 border border-crimson/50 font-mono text-[10px] tracking-[0.16em] uppercase text-crimson">
                 DATA &amp; AI
               </span>
               <span id="modal-tier-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-gold/10 border border-gold/40 font-mono text-[10px] tracking-[0.14em] uppercase text-gold">
-                <span>✓</span>
+                <span>&check;</span>
                 <span>VERIFIED PROFICIENCY</span>
               </span>
             </div>
-
             <h3 id="modal-skill-title" class="mt-2.5 font-display text-2xl sm:text-4xl uppercase tracking-wide text-ivory leading-tight">
               Python
             </h3>
             <p id="modal-skill-subtitle" class="mt-1 text-xs sm:text-sm text-steel">
-              Pandas, NumPy, Matplotlib, Scikit-learn, TensorFlow
+              Quantitative Pipelines, Automation &amp; Data Engineering
             </p>
           </div>
         </div>
 
-        <!-- Modal Mode Switcher Tabs -->
-<!-- ... existing code ... -->
+        <!-- 3 Functional Modal Tabs -->
+        <div class="mt-5 flex flex-wrap gap-2" role="tablist">
+          <button type="button" data-modal-tab="specs" class="modal-tab px-3.5 py-2 rounded-sm font-mono text-[10px] tracking-[0.15em] uppercase bg-crimson text-white transition-colors">
+            Profile &amp; Specs
+          </button>
+          <button type="button" data-modal-tab="work" class="modal-tab px-3.5 py-2 rounded-sm font-mono text-[10px] tracking-[0.15em] uppercase bg-white/5 text-steel hover:text-ivory transition-colors">
+            Applied Work
+          </button>
+          <button type="button" data-modal-tab="verify" class="modal-tab px-3.5 py-2 rounded-sm font-mono text-[10px] tracking-[0.15em] uppercase bg-white/5 text-steel hover:text-ivory transition-colors">
+            Quick Verify
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Modal Body -->
+      <div id="modal-body" class="px-5 sm:px-7 py-6 overflow-y-auto flex-1 text-sm text-ivory/90"></div>
+
+      <!-- Modal Footer: Prev / Next Navigation -->
+      <div class="px-5 sm:px-7 py-3.5 bg-obsidian/90 border-t border-white/10 flex items-center justify-between gap-3">
+        <button
+          id="modal-prev-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-sm border border-white/15 hover:border-crimson font-mono text-[11px] tracking-[0.14em] uppercase text-ivory transition-colors"
+        >
+          &larr; Prev
+        </button>
+        <span id="modal-index-indicator" class="font-mono text-[11px] tracking-[0.18em] text-steel">
+          01 / 15
+        </span>
+        <button
+          id="modal-next-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-sm border border-white/15 hover:border-crimson font-mono text-[11px] tracking-[0.14em] uppercase text-ivory transition-colors"
+        >
+          Next &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
       // ===================================================================
-      // 4. ENHANCEMENT 2: 15-ITEM OFFICIAL-LOGO SKILLS MATRIX & LOGIN MODAL
+      // 0. CLIPBOARD HELPER (IFRAME-SAFE VIA execCommand('copy'))
+      // ===================================================================
+      function copyTextSafe(text, onDone) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (typeof onDone === 'function') onDone(true);
+        } catch (err) {
+          if (typeof onDone === 'function') onDone(false);
+        }
+      }
+
+      // ===================================================================
+      // 1. CINEMATIC BR07 PRELOADER
+      // ===================================================================
+      const preloader = document.getElementById('preloader');
+      const preloaderBar = document.getElementById('preloader-bar');
+      const preloaderPct = document.getElementById('preloader-pct');
+      const preloaderStatus = document.getElementById('preloader-status');
+      const preloaderSkip = document.getElementById('preloader-skip');
+
+      let loadProgress = 0;
+      let loaderDone = false;
+
+      function dismissPreloader() {
+        if (loaderDone || !preloader) return;
+        loaderDone = true;
+        preloader.classList.add('hidden-loader');
+      }
+
+      if (preloaderSkip) {
+        preloaderSkip.addEventListener('click', dismissPreloader);
+      }
+
+      const loaderTimer = setInterval(() => {
+        if (loaderDone) {
+          clearInterval(loaderTimer);
+          return;
+        }
+        loadProgress = Math.min(100, loadProgress + Math.floor(Math.random() * 18) + 12);
+        if (preloaderBar) preloaderBar.style.width = loadProgress + '%';
+        if (preloaderPct) preloaderPct.textContent = String(loadProgress).padStart(2, '0') + '%';
+        if (preloaderStatus) {
+          if (loadProgress < 45) preloaderStatus.textContent = 'LOADING 3D EARTH...';
+          else if (loadProgress < 85) preloaderStatus.textContent = 'LOCKING KOLKATA BEACON...';
+          else preloaderStatus.textContent = 'SYSTEMS READY';
+        }
+        if (loadProgress >= 100) {
+          clearInterval(loaderTimer);
+          setTimeout(dismissPreloader, 260);
+        }
+      }, 90);
+
+      // ===================================================================
+      // 2. DESKTOP CUSTOM CRIMSON CURSOR
+      // ===================================================================
+      const cursor = document.getElementById('custom-cursor');
+      if (cursor && window.matchMedia('(pointer: fine)').matches) {
+        let cx = -100, cy = -100;
+        window.addEventListener('mousemove', (e) => {
+          cx = e.clientX;
+          cy = e.clientY;
+          cursor.style.left = cx + 'px';
+          cursor.style.top = cy + 'px';
+        }, { passive: true });
+
+        document.addEventListener('mouseover', (e) => {
+          if (e.target.closest('a, button, [data-open-skill], #draggable-logo')) {
+            cursor.classList.add('cursor-active');
+          } else {
+            cursor.classList.remove('cursor-active');
+          }
+        });
+      }
+
+      // ===================================================================
+      // 3. CURTAIN MENU, CHAPTER RAIL & SYNCHRONIZED FOCUS SWITCHER
+      // ===================================================================
+      const menuToggle = document.getElementById('menu-toggle');
+      const menuToggleLabel = document.getElementById('menu-toggle-label');
+      const curtainMenu = document.getElementById('curtain-menu');
+
+      function setMenuOpen(isOpen) {
+        if (!curtainMenu || !menuToggle) return;
+        curtainMenu.classList.toggle('open', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        if (menuToggleLabel) menuToggleLabel.textContent = isOpen ? 'Close' : 'Menu';
+      }
+
+      if (menuToggle) {
+        menuToggle.addEventListener('click', () => {
+          setMenuOpen(!curtainMenu.classList.contains('open'));
+        });
+      }
+
+      document.querySelectorAll('.curtain-link').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+      // Sticky Chapter Rail Highlight
+      const railLinks = document.querySelectorAll('.rail-link');
+      const sections = ['hero', 'track-record', 'projects', 'skills', 'contact']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      if ('IntersectionObserver' in window && sections.length) {
+        const railObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const activeId = entry.target.id;
+            railLinks.forEach((link) => {
+              const isMatch = link.getAttribute('data-rail') === activeId;
+              const bar = link.querySelector('.rail-bar');
+              link.classList.toggle('text-crimson', isMatch);
+              link.classList.toggle('text-steel', !isMatch);
+              if (bar) {
+                bar.classList.toggle('w-6', isMatch);
+                bar.classList.toggle('bg-crimson', isMatch);
+                bar.classList.toggle('w-3', !isMatch);
+                bar.classList.toggle('bg-white/30', !isMatch);
+              }
+            });
+          });
+        }, { rootMargin: '-40% 0px -45% 0px' });
+
+        sections.forEach((sec) => railObserver.observe(sec));
+      }
+
+      // Synchronized Switch Focus Filter
+      const focusBtns = document.querySelectorAll('.focus-btn');
+      const focusItems = document.querySelectorAll('.focus-item');
+
+      function applyFocusFilter(mode) {
+        focusBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-focus') === mode;
+          btn.classList.toggle('bg-crimson', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-steel', !active);
+        });
+
+        focusItems.forEach((item) => {
+          const groups = (item.getAttribute('data-focus-group') || '').split(' ');
+          const show = mode === 'all' || groups.includes(mode);
+          item.classList.toggle('hidden-focus', !show);
+        });
+      }
+
+      focusBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFocusFilter(btn.getAttribute('data-focus') || 'all');
+        });
+      });
+
+      // Copy Email Button
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', () => {
+          copyTextSafe('raybarnik@gmail.com', () => {
+            copyEmailBtn.textContent = 'Copied!';
+            copyEmailBtn.classList.add('border-gold', 'text-gold');
+            setTimeout(() => {
+              copyEmailBtn.textContent = 'Copy Email';
+              copyEmailBtn.classList.remove('border-gold', 'text-gold');
+            }, 1800);
+          });
+        });
+      }
+
+      // ===================================================================
+      // 4. INTERACTIVE FEATURE 2: DYNAMIC DRAGGABLE BR07 LOGO
+      // ===================================================================
+      const logoEl = document.getElementById('draggable-logo');
+      const logoDockBtn = document.getElementById('logo-dock-btn');
+
+      if (logoEl) {
+        const HOME_X = 20;
+        const HOME_Y = 20;
+        let curX = HOME_X, curY = HOME_Y;
+        let tgtX = HOME_X, tgtY = HOME_Y;
+        let tilt = 0;
+        let isDragging = false;
+        let movedDist = 0;
+        let startPointerX = 0, startPointerY = 0;
+        let offsetX = 0, offsetY = 0;
+
+        function clampLogo(x, y) {
+          const rect = logoEl.getBoundingClientRect();
+          const maxX = Math.max(12, window.innerWidth - rect.width - 12);
+          const maxY = Math.max(12, window.innerHeight - rect.height - 12);
+          return {
+            x: Math.min(Math.max(12, x), maxX),
+            y: Math.min(Math.max(12, y), maxY)
+          };
+        }
+
+        function dockLogoHome() {
+          tgtX = HOME_X;
+          tgtY = HOME_Y;
+          if (logoDockBtn) logoDockBtn.classList.add('hidden');
+        }
+
+        if (logoDockBtn) {
+          logoDockBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+          logoDockBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dockLogoHome();
+          });
+        }
+
+        logoEl.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          dockLogoHome();
+        });
+
+        logoEl.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('#logo-dock-btn')) return;
+          isDragging = true;
+          movedDist = 0;
+          startPointerX = e.clientX;
+          startPointerY = e.clientY;
+          offsetX = e.clientX - curX;
+          offsetY = e.clientY - curY;
+          logoEl.classList.add('dragging');
+          logoEl.setPointerCapture(e.pointerId);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startPointerX;
+          const dy = e.clientY - startPointerY;
+          movedDist = Math.hypot(dx, dy);
+          const clamped = clampLogo(e.clientX - offsetX, e.clientY - offsetY);
+          tgtX = clamped.x;
+          tgtY = clamped.y;
+          if (movedDist > 8 && logoDockBtn) {
+            logoDockBtn.classList.remove('hidden');
+          }
+        }, { passive: true });
+
+        window.addEventListener('pointerup', () => {
+          if (!isDragging) return;
+          isDragging = false;
+          logoEl.classList.remove('dragging');
+          if (movedDist < 6) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          const clamped = clampLogo(tgtX, tgtY);
+          tgtX = clamped.x;
+          tgtY = clamped.y;
+        });
+
+        function animateLogo() {
+          const vx = tgtX - curX;
+          const vy = tgtY - curY;
+          curX += vx * 0.18;
+          curY += vy * 0.18;
+          const targetTilt = Math.max(-10, Math.min(10, vx * 0.22));
+          tilt += (targetTilt - tilt) * 0.16;
+
+          logoEl.style.left = '0px';
+          logoEl.style.top = '0px';
+          logoEl.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+          requestAnimationFrame(animateLogo);
+        }
+        requestAnimationFrame(animateLogo);
+      }
+
+      // ===================================================================
+      // 5. INTERACTIVE FEATURE 1: THREE.JS 3D ROTATING EARTH + KOLKATA HQ
+      // ===================================================================
+      function initThreeEarth() {
+        const container = document.getElementById('earth-stage');
+        const hudEl = document.getElementById('kolkata-hud');
+        const btnFocus = document.getElementById('btn-focus-kolkata');
+        const btnToggle = document.getElementById('btn-toggle-earth');
+        if (!container || typeof THREE === 'undefined') return;
+
+        // Procedural 2048x1024 Earth Texture (Zero external CORS issues)
+        function createEarthTexture() {
+          const c = document.createElement('canvas');
+          c.width = 2048;
+          c.height = 1024;
+          const ctx = c.getContext('2d');
+
+          // Deep Ocean Bathymetry Gradient
+          const ocean = ctx.createLinearGradient(0, 0, 0, c.height);
+          ocean.addColorStop(0, '#09182c');
+          ocean.addColorStop(0.2, '#0b223d');
+          ocean.addColorStop(0.5, '#0d2b4c');
+          ocean.addColorStop(0.8, '#0b223d');
+          ocean.addColorStop(1, '#081526');
+          ctx.fillStyle = ocean;
+          ctx.fillRect(0, 0, c.width, c.height);
+
+          // Subtle Lat/Lon Telemetry Grid
+          ctx.strokeStyle = 'rgba(130, 190, 255, 0.08)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x <= c.width; x += c.width / 18) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+          }
+          for (let y = 0; y <= c.height; y += c.height / 9) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
+          }
+
+          // Helper to plot lon/lat polygons
+          function drawLand(points, fill, stroke) {
+            ctx.beginPath();
+            points.forEach(([lon, lat], idx) => {
+              const x = ((lon + 180) / 360) * c.width;
+              const y = ((90 - lat) / 180) * c.height;
+              if (idx === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            if (stroke) {
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+          }
+
+          const landFill = '#1e3a34';
+          const landStroke = 'rgba(244, 241, 234, 0.22)';
+
+          // North America
+          drawLand([[-168,66],[-140,70],[-115,68],[-95,62],[-80,52],[-65,45],[-75,35],[-82,25],[-97,22],[-105,18],[-118,32],[-125,48],[-145,60]], landFill, landStroke);
+          // South America
+          drawLand([[-80,10],[-62,10],[-35,-6],[-38,-22],[-52,-34],[-68,-54],[-74,-42],[-71,-18],[-81,-4]], landFill, landStroke);
+          // Europe
+          drawLand([[-10,36],[0,43],[12,45],[25,42],[40,50],[38,65],[18,69],[5,60],[-6,50]], landFill, landStroke);
+          // Africa
+          drawLand([[-16,16],[10,36],[32,31],[43,12],[50,11],[40,-10],[32,-26],[18,-34],[12,-15],[8,4],[-8,5]], landFill, landStroke);
+          // Eurasia & India (detailed Indian subcontinent)
+          drawLand([
+            [38,65],[65,72],[105,74],[145,68],[170,64],[142,50],[130,40],[121,31],[118,22],[108,16],
+            [100,13],[96,17],[92,22],[88,22],[85,19],[80,12],[77,8],[73,19],[68,24],[62,25],[50,30],[36,36]
+          ], '#22453b', landStroke);
+          // Australia
+          drawLand([[114,-22],[130,-12],[144,-14],[153,-28],[146,-38],[132,-34],[116,-34]], landFill, landStroke);
+          // Greenland
+          drawLand([[-52,60],[-40,82],[-18,78],[-24,68],[-44,60]], '#2d474a', landStroke);
+          // Antarctica
+          drawLand([[-180,-72],[-90,-75],[0,-70],[90,-72],[180,-74],[180,-90],[-180,-90]], '#25394d', null);
+
+          // Subtle City Lights Glow
+          const cities = [
+            [88.36, 22.57, 16, 'rgba(245, 197, 66, 0.95)'], // Kolkata
+            [77.2, 28.6, 10, 'rgba(245, 197, 66, 0.65)'],   // Delhi
+            [72.87, 19.07, 10, 'rgba(245, 197, 66, 0.65)'], // Mumbai
+            [-74.0, 40.7, 11, 'rgba(245, 197, 66, 0.55)'],  // NYC
+            [-0.12, 51.5, 10, 'rgba(245, 197, 66, 0.55)'],  // London
+            [139.69, 35.68, 11, 'rgba(245, 197, 66, 0.55)'],// Tokyo
+            [103.8, 1.35, 9, 'rgba(245, 197, 66, 0.55)']    // Singapore
+          ];
+          cities.forEach(([lon, lat, r, col]) => {
+            const x = ((lon + 180) / 360) * c.width;
+            const y = ((90 - lat) / 180) * c.height;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+            g.addColorStop(0, col);
+            g.addColorStop(1, 'rgba(245, 197, 66, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          return tex;
+        }
+
+        // Procedural Cloud Texture
+        function createCloudTexture() {
+          const c = document.createElement('canvas');
+          c.width = 1024;
+          c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          for (let i = 0; i < 160; i++) {
+            const x = Math.random() * c.width;
+            const y = Math.random() * c.height;
+            const rx = 25 + Math.random() * 70;
+            const ry = 8 + Math.random() * 20;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, rx);
+            g.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          return new THREE.CanvasTexture(c);
+        }
+
+        // Convert Lat/Lon to 3D Vector on Sphere
+        function latLonToVec3(lat, lon, radius) {
+          const phi = (90 - lat) * (Math.PI / 180);
+          const theta = (lon + 180) * (Math.PI / 180);
+          const x = -radius * Math.sin(phi) * Math.cos(theta);
+          const z = radius * Math.sin(phi) * Math.sin(theta);
+          const y = radius * Math.cos(phi);
+          return new THREE.Vector3(x, y, z);
+        }
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(0, 0.2, 5.2);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+        const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.25);
+        sunLight.position.set(6, 3, 5);
+        scene.add(sunLight);
+        const rimLight = new THREE.DirectionalLight(0x4b8bff, 0.55);
+        rimLight.position.set(-5, -2, -4);
+        scene.add(rimLight);
+
+        // Globe Group
+        const globeGroup = new THREE.Group();
+        scene.add(globeGroup);
+
+        const EARTH_R = 1.85;
+        const earthMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(EARTH_R, 64, 64),
+          new THREE.MeshPhongMaterial({
+            map: createEarthTexture(),
+            specular: new THREE.Color(0x223344),
+            shininess: 18
+          })
+        );
+        globeGroup.add(earthMesh);
+
+        // Cloud Layer
+        const cloudMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(EARTH_R * 1.015, 48, 48),
+          new THREE.MeshPhongMaterial({
+            map: createCloudTexture(),
+            transparent: true,
+            opacity: 0.75,
+            depthWrite: false
+          })
+        );
+        globeGroup.add(cloudMesh);
+
+        // Fresnel Atmosphere Glow Halo
+        const atmosMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(EARTH_R * 1.12, 48, 48),
+          new THREE.ShaderMaterial({
+            transparent: true,
+            side: THREE.BackSide,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            vertexShader: `
+              varying vec3 vNormal;
+              void main() {
+                vNormal = normalize(normalMatrix * normal);
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              varying vec3 vNormal;
+              void main() {
+                float intensity = pow(0.65 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
+                gl_FragColor = vec4(0.25, 0.58, 1.0, 1.0) * intensity * 0.85;
+              }
+            `
+          })
+        );
+        globeGroup.add(atmosMesh);
+
+        // Multi-Layered Golden Kolkata Beacon (22.5726° N, 88.3639° E)
+        const kolkataPos = latLonToVec3(22.5726, 88.3639, EARTH_R * 1.008);
+        const kolkataAnchor = new THREE.Group();
+        kolkataAnchor.position.copy(kolkataPos);
+        kolkataAnchor.lookAt(kolkataPos.clone().multiplyScalar(2));
+        globeGroup.add(kolkataAnchor);
+
+        // Golden Core Pin
+        const corePin = new THREE.Mesh(
+          new THREE.SphereGeometry(0.048, 20, 20),
+          new THREE.MeshBasicMaterial({ color: 0xF5C542 })
+        );
+        kolkataAnchor.add(corePin);
+
+        // Continuously Revolving Golden Orbital Halo Ring
+        const orbitalRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.115, 0.011, 12, 48),
+          new THREE.MeshBasicMaterial({ color: 0xF5C542, transparent: true, opacity: 0.95 })
+        );
+        kolkataAnchor.add(orbitalRing);
+
+        // Pulsating Concentric Shockwave Rings
+        const shockwaves = [0, 0.5].map((phase) => {
+          const mesh = new THREE.Mesh(
+            new THREE.RingGeometry(0.06, 0.085, 36),
+            new THREE.MeshBasicMaterial({ color: 0xF5C542, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+          );
+          mesh.userData.phase = phase;
+          kolkataAnchor.add(mesh);
+          return mesh;
+        });
+
+        // Initial Rotation Centered Near India
+        const KOLKATA_ROT_Y = -((88.3639 + 90) * Math.PI) / 180;
+        const KOLKATA_ROT_X = (22.5726 * Math.PI) / 180;
+        globeGroup.rotation.y = KOLKATA_ROT_Y;
+        globeGroup.rotation.x = KOLKATA_ROT_X * 0.6;
+
+        // Interaction & Inertia State
+        let isPaused = false;
+        let isDraggingEarth = false;
+        let isFocusing = false;
+        let prevX = 0, prevY = 0;
+        let velX = 0, velY = 0;
+        let isVisible = true;
+
+        container.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          isDraggingEarth = true;
+          isFocusing = false;
+          prevX = e.clientX;
+          prevY = e.clientY;
+          container.classList.add('grabbing');
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDraggingEarth) return;
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          prevX = e.clientX;
+          prevY = e.clientY;
+          velY = dx * 0.0055;
+          velX = dy * 0.0045;
+          globeGroup.rotation.y += velY;
+          globeGroup.rotation.x = Math.max(-0.9, Math.min(0.9, globeGroup.rotation.x + velX));
+        }, { passive: true });
+
+        window.addEventListener('pointerup', () => {
+          isDraggingEarth = false;
+          container.classList.remove('grabbing');
+        });
+
+        if (btnFocus) {
+          btnFocus.addEventListener('click', () => {
+            isFocusing = true;
+            velX = 0;
+            velY = 0;
+          });
+        }
+
+        if (btnToggle) {
+          btnToggle.addEventListener('click', () => {
+            isPaused = !isPaused;
+            btnToggle.innerHTML = isPaused ? '&#9654; Resume' : '&#10074;&#10074; Pause';
+          });
+        }
+
+        // Resize Handling
+        window.addEventListener('resize', () => {
+          if (!container.clientWidth || !container.clientHeight) return;
+          camera.aspect = container.clientWidth / container.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // IntersectionObserver to pause rendering when hero is off-screen
+        if ('IntersectionObserver' in window) {
+          const heroObs = new IntersectionObserver((entries) => {
+            isVisible = entries[0].isIntersecting;
+          }, { threshold: 0.05 });
+          heroObs.observe(container);
+        }
+
+        const worldPos = new THREE.Vector3();
+        const camDir = new THREE.Vector3();
+        const clock = new THREE.Clock();
+
+        function animateEarth() {
+          requestAnimationFrame(animateEarth);
+          if (!isVisible) return;
+
+          const t = clock.getElapsedTime();
+
+          if (isFocusing) {
+            // Shortest angular interpolation toward Kolkata
+            const diffY = Math.atan2(Math.sin(KOLKATA_ROT_Y - globeGroup.rotation.y), Math.cos(KOLKATA_ROT_Y - globeGroup.rotation.y));
+            const targetX = KOLKATA_ROT_X * 0.65;
+            globeGroup.rotation.y += diffY * 0.09;
+            globeGroup.rotation.x += (targetX - globeGroup.rotation.x) * 0.09;
+            if (Math.abs(diffY) < 0.004 && Math.abs(targetX - globeGroup.rotation.x) < 0.004) {
+              isFocusing = false;
+            }
+          } else if (!isDraggingEarth) {
+            if (!isPaused) {
+              globeGroup.rotation.y += 0.0022;
+            }
+            globeGroup.rotation.y += velY;
+            globeGroup.rotation.x = Math.max(-0.9, Math.min(0.9, globeGroup.rotation.x + velX));
+            velX *= 0.94;
+            velY *= 0.94;
+          }
+
+          cloudMesh.rotation.y += 0.0007;
+
+          // Animate Golden Kolkata Halo & Shockwaves
+          orbitalRing.rotation.z = t * 1.8;
+          orbitalRing.rotation.x = Math.sin(t * 1.4) * 0.45;
+          shockwaves.forEach((ring) => {
+            const p = (t * 0.65 + ring.userData.phase) % 1;
+            const s = 1 + p * 2.6;
+            ring.scale.set(s, s, 1);
+            ring.material.opacity = (1 - p) * 0.85;
+          });
+
+          // 3D-to-2D Projected HUD Callout for Kolkata
+          if (hudEl) {
+            kolkataAnchor.getWorldPosition(worldPos);
+            camDir.copy(camera.position).normalize();
+            const dot = worldPos.clone().normalize().dot(camDir);
+            if (dot > 0.15) {
+              const proj = worldPos.clone().project(camera);
+              const x = (proj.x * 0.5 + 0.5) * container.clientWidth;
+              const y = (-proj.y * 0.5 + 0.5) * container.clientHeight;
+              hudEl.style.left = x + 'px';
+              hudEl.style.top = y + 'px';
+              hudEl.style.opacity = '1';
+            } else {
+              hudEl.style.opacity = '0';
+            }
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        animateEarth();
+      }
+
+      // ===================================================================
+      // 6. INTERACTIVE FEATURE 3: 15-SKILL OFFICIAL-LOGO MATRIX & MODAL
       // ===================================================================
       const SKILLS_DATA = [
         {
@@ -245,7 +2003,7 @@
           capabilities: ['Vectorized array broadcasting', 'Log-return & covariance matrices', 'Monte Carlo & statistical sampling', 'Fast numerical preprocessing'],
           work: [
             { title: 'Cryptocurrency Volatility Forecasting', role: 'Numerical Feature Computation', url: 'https://github.com/BARNIKRAY7/Cryptocurrency-Volatility-Prediction-2', cta: 'View Repository ↗' },
-            { title: 'Data Science Program — Finlatics', role: 'BSE 500 Portfolio Risk Metrics', scroll: '#skills', cta: 'View Credentials ↓' }
+            { title: 'Data Science & Equity Research — Finlatics', role: 'BSE 500 Portfolio Risk Metrics', scroll: '#skills', cta: 'View Credentials ↓' }
           ],
           snippetTitle: 'sharpe_vectorized.py',
           snippet: `import numpy as np\n\ndef annualized_sharpe(returns, rf=0.065):\n    excess = np.mean(returns) * 252 - rf\n    return excess / (np.std(returns, ddof=1) * np.sqrt(252))`
@@ -281,7 +2039,7 @@
           summary: 'Applied Partial Least Squares Structural Equation Modeling to quantify latent administrative and operational drivers of construction delays.',
           capabilities: ['Measurement & structural model specification', 'Bootstrapping path significance', 'AVE, Cronbach Alpha & HTMT validity', 'Delay factor path analysis'],
           work: [
-            { title: 'Construction Delay PLS-SEM Study (NJIT)', role: 'Voluntary Researcher (2026)', scroll: '#projects', cta: 'View Research ↓' }
+            { title: 'Construction Delay PLS-SEM Study (NJIT)', role: 'Voluntary Researcher (2026–Present)', scroll: '#projects', cta: 'View Research ↓' }
           ],
           snippetTitle: 'pls_sem_spec.txt',
           snippet: `Model: Administrative_Bottlenecks -> Schedule_Delay\nReliability Check: Cronbach_Alpha >= 0.70, AVE >= 0.50\nDiscriminant Validity: HTMT < 0.85\nBootstrapping: 5,000 subsamples (two-tailed, p < 0.05)`
@@ -395,12 +2153,10 @@
               class="skill-card group text-left p-5 rounded-sm bg-carbon text-ivory border border-white/10 flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-crimson"
             >
               <div class="w-full">
-                <!-- Top Row: Official Brand Logo + Meta -->
                 <div class="flex items-start gap-4">
-                  <div class="skill-logo-wrap w-13 h-13 w-[52px] h-[52px] rounded-lg bg-[#F8F7F4] border border-white/15 flex items-center justify-center p-2 shrink-0 shadow-md">
+                  <div class="skill-logo-wrap w-[52px] h-[52px] rounded-lg bg-[#F8F7F4] border border-white/15 flex items-center justify-center p-2 shrink-0 shadow-md">
                     ${renderBrandLogo(skill, 'w-9 h-9')}
                   </div>
-
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.15em] uppercase">
                       <span class="text-crimson font-semibold truncate">${skill.category}</span>
@@ -409,18 +2165,17 @@
                     <h3 class="mt-1 font-display text-xl uppercase tracking-wide text-ivory group-hover:text-white transition-colors truncate">
                       ${skill.name}
                     </h3>
-                    <p class="mt-1 text-xs text-steel line-clamp-2 leading-relaxed">
+                    <p class="mt-1 text-xs text-steel leading-relaxed">
                       ${skill.subtitle}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <!-- Bottom Proficiency Bar + INSPECT Trigger -->
               <div class="w-full mt-5 pt-3.5 border-t border-white/10">
                 <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.15em] uppercase mb-2">
                   <span class="text-steel">Proficiency <strong class="text-ivory font-semibold">${skill.proficiency}%</strong></span>
-                  <span class="text-crimson group-hover:text-gold font-semibold transition-colors">INSPECT →</span>
+                  <span class="text-crimson group-hover:text-gold font-semibold transition-colors">INSPECT &rarr;</span>
                 </div>
                 <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                   <div class="h-full bg-crimson group-hover:bg-gradient-to-r group-hover:from-crimson group-hover:to-gold transition-all duration-300" style="width: ${skill.proficiency}%"></div>
@@ -436,7 +2191,37 @@
           });
         });
       }
-// ... existing code ...
+
+      skillTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeSkillCategory = tab.getAttribute('data-skill-tab') || 'All';
+          skillTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('bg-ink', active);
+            t.classList.toggle('text-ivory', active);
+            t.classList.toggle('border-ink', active);
+            t.classList.toggle('text-ink/75', !active);
+            t.classList.toggle('border-ink/20', !active);
+          });
+          renderSkillsGrid();
+        });
+      });
+
+      // Modal Controller
+      const skillModal = document.getElementById('skill-modal');
+      const modalBody = document.getElementById('modal-body');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalPrevBtn = document.getElementById('modal-prev-btn');
+      const modalNextBtn = document.getElementById('modal-next-btn');
+      const modalTabBtns = document.querySelectorAll('.modal-tab');
+
+      let currentSkillIdx = 0;
+      let currentModalTab = 'specs';
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
       function renderModalContent() {
         const skill = SKILLS_DATA[currentSkillIdx];
         if (!skill || !modalBody) return;
@@ -446,7 +2231,158 @@
         document.getElementById('modal-skill-title').textContent = skill.name;
         document.getElementById('modal-skill-subtitle').textContent = skill.subtitle;
         document.getElementById('modal-skill-logo').innerHTML = renderBrandLogo(skill, 'w-10 h-10');
-        document.getElementById('modal-tier-badge').innerHTML = `<span>✓</span><span>${skill.tier.toUpperCase()} • ${skill.proficiency}%</span>`;
+        document.getElementById('modal-tier-badge').innerHTML = `<span>&check;</span><span>${skill.tier.toUpperCase()} &bull; ${skill.proficiency}%</span>`;
         document.getElementById('modal-index-indicator').textContent =
           `${String(currentSkillIdx + 1).padStart(2, '0')} / ${SKILLS_DATA.length}`;
-// ... existing code ...
+
+        modalTabBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-modal-tab') === currentModalTab;
+          btn.classList.toggle('bg-crimson', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-white/5', !active);
+          btn.classList.toggle('text-steel', !active);
+        });
+
+        if (currentModalTab === 'specs') {
+          modalBody.innerHTML = `
+            <p class="text-sm text-ivory/90 leading-relaxed">${skill.summary}</p>
+            <div class="mt-5">
+              <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase text-steel mb-2">
+                <span>Telemetry Proficiency Index</span>
+                <span class="text-gold">${skill.proficiency}%</span>
+              </div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-crimson to-gold" style="width:${skill.proficiency}%"></div>
+              </div>
+            </div>
+            <div class="mt-6">
+              <div class="font-mono text-[10px] tracking-[0.18em] uppercase text-crimson mb-3">
+                Core Capabilities &amp; Workflows
+              </div>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${skill.capabilities.map((cap) => `
+                  <li class="p-3 rounded-sm bg-white/[0.03] border border-white/10 text-xs text-ivory/90 flex items-start gap-2">
+                    <span class="text-crimson font-mono">&rsaquo;</span>
+                    <span>${cap}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+        } else if (currentModalTab === 'work') {
+          modalBody.innerHTML = `
+            <div class="font-mono text-[10px] tracking-[0.18em] uppercase text-crimson mb-3">
+              Verified Applications &amp; Credentials
+            </div>
+            <div class="flex flex-col gap-3">
+              ${skill.work.map((w) => {
+                const action = w.url
+                  ? `<a href="${w.url}" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] tracking-[0.14em] uppercase text-gold hover:text-white transition-colors shrink-0">${w.cta}</a>`
+                  : `<button type="button" data-scroll-target="${w.scroll}" class="modal-scroll-btn font-mono text-[11px] tracking-[0.14em] uppercase text-crimson hover:text-gold transition-colors shrink-0">${w.cta}</button>`;
+                return `
+                  <div class="p-4 rounded-sm bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="font-display text-lg uppercase text-ivory">${w.title}</div>
+                      <div class="text-xs text-steel mt-0.5">${w.role}</div>
+                    </div>
+                    ${action}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          modalBody.querySelectorAll('.modal-scroll-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = document.querySelector(btn.getAttribute('data-scroll-target'));
+              closeSkillModal();
+              if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+          });
+        } else {
+          modalBody.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-[11px] tracking-[0.14em] text-steel">${skill.snippetTitle}</span>
+              <button id="copy-snippet-btn" type="button" class="px-3 py-1.5 rounded-sm bg-crimson/20 hover:bg-crimson border border-crimson/50 font-mono text-[10px] tracking-[0.15em] uppercase text-ivory transition-colors">
+                Copy Snippet
+              </button>
+            </div>
+            <pre class="p-4 rounded-sm bg-obsidian border border-white/10 overflow-x-auto font-mono text-xs text-gold/95 leading-relaxed"><code>${escapeHtml(skill.snippet)}</code></pre>
+          `;
+
+          const copyBtn = document.getElementById('copy-snippet-btn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+              copyTextSafe(skill.snippet, () => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => { copyBtn.textContent = 'Copy Snippet'; }, 1600);
+              });
+            });
+          }
+        }
+      }
+
+      function openSkillModal(idx) {
+        currentSkillIdx = (idx + SKILLS_DATA.length) % SKILLS_DATA.length;
+        currentModalTab = 'specs';
+        renderModalContent();
+        if (skillModal) {
+          skillModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeSkillModal() {
+        if (skillModal) {
+          skillModal.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      }
+
+      if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeSkillModal);
+      if (skillModal) {
+        skillModal.addEventListener('click', (e) => {
+          if (e.target === skillModal) closeSkillModal();
+        });
+      }
+      if (modalPrevBtn) {
+        modalPrevBtn.addEventListener('click', () => {
+          currentSkillIdx = (currentSkillIdx - 1 + SKILLS_DATA.length) % SKILLS_DATA.length;
+          renderModalContent();
+        });
+      }
+      if (modalNextBtn) {
+        modalNextBtn.addEventListener('click', () => {
+          currentSkillIdx = (currentSkillIdx + 1) % SKILLS_DATA.length;
+          renderModalContent();
+        });
+      }
+
+      modalTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentModalTab = btn.getAttribute('data-modal-tab') || 'specs';
+          renderModalContent();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!skillModal || !skillModal.classList.contains('open')) return;
+        if (e.key === 'Escape') closeSkillModal();
+        else if (e.key === 'ArrowRight') {
+          currentSkillIdx = (currentSkillIdx + 1) % SKILLS_DATA.length;
+          renderModalContent();
+        } else if (e.key === 'ArrowLeft') {
+          currentSkillIdx = (currentSkillIdx - 1 + SKILLS_DATA.length) % SKILLS_DATA.length;
+          renderModalContent();
+        }
+      });
+
+      // Initialize Everything on Window Load
+      window.addEventListener('load', () => {
+        renderSkillsGrid();
+        initThreeEarth();
+      });
+    })();
+  </script>
+</body>
+</html>
