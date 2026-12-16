@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barnik Ray | Data Analytics, Quantitative Modeling & Construction Engineering</title>
+  <meta name="description" content="Portfolio of Barnik Ray — Final-year B.E. Construction Engineering undergraduate at Jadavpur University (2027) specializing in Data Analytics, Time-Series ML, and Structural Equation Modeling." />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            accent: {
+              cyan: '#06b6d4',
+              indigo: '#6366f1',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Prevent Flash of Unstyled Theme (defaults to Dark Mode) -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    /* Subtle Technical Dot-Grid Background for Hero */
+    .bg-dot-grid {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .dark .bg-dot-grid {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Active Nav Link Styling */
+    .nav-link.active {
+      color: #06b6d4;
+    }
+    .dark .nav-link.active {
+      color: #22d3ee;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200 transition-colors duration-300">
+
+  <!-- =====================================================================
+       STICKY NAVIGATION BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- Brand / Monogram -->
+        <a href="#hero" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-mono font-semibold text-sm shadow-sm group-hover:scale-105 transition-transform">
+            BR
+          </div>
+          <span class="font-semibold tracking-tight text-slate-900 dark:text-white text-base">
+            Barnik Ray
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-400" aria-label="Primary Navigation">
+          <a href="#experience" class="nav-link hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Experience</a>
+          <a href="#projects" class="nav-link hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Projects</a>
+          <a href="#skills" class="nav-link hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Skills</a>
+          <a href="#leadership" class="nav-link hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Leadership</a>
+          <a href="#contact" class="nav-link hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Contact</a>
+        </nav>
+
+        <!-- Right Controls: Theme Toggle & Mobile Menu Button -->
+        <div class="flex items-center gap-2">
+          <!-- Light/Dark Theme Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle Light/Dark Theme"
+            class="p-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            <!-- Sun Icon (shown in Dark Mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <!-- Moon Icon (shown in Light Mode) -->
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle Navigation Menu"
+            aria-expanded="false"
+            class="md:hidden p-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition-colors"
+          >
+            <svg id="icon-menu" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+            <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 pt-2 pb-4 space-y-1">
+      <a href="#experience" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Experience</a>
+      <a href="#projects" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Projects</a>
+      <a href="#skills" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Skills</a>
+      <a href="#leadership" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Leadership</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         1. HERO SECTION
+         =================================================================== -->
+    <section id="hero" class="relative overflow-hidden bg-dot-grid border-b border-slate-200/80 dark:border-slate-800/70">
+      <!-- Subtle radial glow -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] h-[340px] rounded-full bg-gradient-to-tr from-cyan-500/15 via-indigo-500/15 to-transparent blur-3xl"></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-16 sm:pt-24 sm:pb-20">
+        <div class="max-w-3xl">
+          <!-- Location & Availability Badge -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-medium bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Kolkata, India</span>
+            <span class="text-slate-400 dark:text-slate-600">•</span>
+            <span class="text-cyan-600 dark:text-cyan-400">Open to 2027 Roles</span>
+          </div>
+
+          <!-- Name & Headline -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+            Barnik Ray
+          </h1>
+          <p class="mt-4 text-xl sm:text-2xl font-semibold bg-gradient-to-r from-cyan-600 to-indigo-600 dark:from-cyan-400 dark:to-indigo-400 bg-clip-text text-transparent">
+            Data Analytics, Quantitative Modeling &amp; Construction Engineering
+          </p>
+
+          <!-- Subheadline -->
+          <p class="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+            Final-year B.E. Construction Engineering undergraduate at Jadavpur University (2027) bridging data science, time-series ML, and structural equation modeling with core infrastructure engineering.
+          </p>
+
+          <!-- CTA Buttons & Social Links -->
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <!-- View Projects -->
+            <a
+              href="#projects"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 shadow-md shadow-cyan-500/20 transition-all"
+            >
+              <span>View Projects</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+              </svg>
+            </a>
+
+            <!-- Download Resume (REPLACE href="#resume" with href="resume.pdf" and add download attribute when ready) -->
+            <a
+              id="resume-btn"
+              href="#resume"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 hover:border-cyan-500 dark:hover:border-cyan-500 transition-colors"
+            >
+              <svg class="w-4 h-4 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2"></path>
+              </svg>
+              <span>Download Resume</span>
+            </a>
+
+            <!-- Social Icon Buttons -->
+            <div class="flex items-center gap-2.5 ml-1">
+              <!-- REPLACE: Your GitHub Profile URL -->
+              <a
+                href="https://github.com/yourusername"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Profile"
+                class="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 hover:border-cyan-500/60 transition-colors"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                </svg>
+              </a>
+
+              <!-- REPLACE: Your LinkedIn Profile URL -->
+              <a
+                href="https://linkedin.com/in/yourusername"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Profile"
+                class="p-3 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 hover:border-cyan-500/60 transition-colors"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats / Highlights Strip (4 Compact Cards) -->
+        <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-white/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 backdrop-blur-sm">
+            <p class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Education</p>
+            <p class="mt-1 font-semibold text-slate-900 dark:text-white text-sm">B.E. 2027 @ Jadavpur University</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Construction Engineering</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 backdrop-blur-sm">
+            <p class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Industry</p>
+            <p class="mt-1 font-semibold text-slate-900 dark:text-white text-sm">Data Analyst Intern</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bluestock Fintech</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 backdrop-blur-sm">
+            <p class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Research</p>
+            <p class="mt-1 font-semibold text-slate-900 dark:text-white text-sm">PLS-SEM Researcher</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">NJIT Collaboration</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 backdrop-blur-sm">
+            <p class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Leadership</p>
+            <p class="mt-1 font-semibold text-slate-900 dark:text-white text-sm">Core Placement Coordinator</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">CPC &amp; SPOC (2026–27)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. EXPERIENCE & RESEARCH SECTION (Vertical Timeline)
+         =================================================================== -->
+    <section id="experience" class="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal">
+        <p class="font-mono text-xs uppercase tracking-widest text-cyan-600 dark:text-cyan-400">01 // Trajectory</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Experience &amp; Research
+        </h2>
+      </div>
+
+      <div class="mt-10 relative border-l-2 border-slate-200 dark:border-slate-800 ml-3 space-y-8">
+        <!-- Timeline Item 1 -->
+        <div class="reveal relative pl-8">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-cyan-500 ring-4 ring-slate-50 dark:ring-slate-950"></span>
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                Voluntary Researcher <span class="text-cyan-600 dark:text-cyan-400 font-normal">| NJIT Research Collaboration</span>
+              </h3>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Aug 2026 – Present</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Applying Partial Least Squares Structural Equation Modeling (PLS-SEM) in SmartPLS to evaluate infrastructure project delays, critical path impacts, and administrative workflows.
+            </p>
+          </div>
+        </div>
+
+        <!-- Timeline Item 2 -->
+        <div class="reveal relative pl-8">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-slate-50 dark:ring-slate-950"></span>
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                Data Analyst Intern <span class="text-indigo-600 dark:text-indigo-400 font-normal">| Bluestock Fintech</span>
+              </h3>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Mid 2026 · Remote</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Built market data analysis workflows and interactive Power BI dashboards using Python and SQL across software and fintech datasets.
+            </p>
+          </div>
+        </div>
+
+        <!-- Timeline Item 3 -->
+        <div class="reveal relative pl-8">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-400 dark:bg-slate-600 ring-4 ring-slate-50 dark:ring-slate-950"></span>
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                Industrial Trainee <span class="text-cyan-600 dark:text-cyan-400 font-normal">| Central Public Works Department (CPWD)</span>
+              </h3>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Jun – Jul 2025</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Executed site engineering observations and construction methodology analysis for a G+11 storied residential building project.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. PROJECTS SECTION (With Interactive JS Category Filter)
+         =================================================================== -->
+    <section id="projects" class="py-20 sm:py-24 border-t border-slate-200/80 dark:border-slate-800/70 bg-slate-100/50 dark:bg-slate-900/20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-widest text-cyan-600 dark:text-cyan-400">02 // Selected Work</p>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Featured Projects
+            </h2>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="inline-flex flex-wrap gap-2 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" role="tablist" aria-label="Project Categories">
+            <button type="button" data-filter="all" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-medium transition-all bg-cyan-600 text-white shadow-sm">
+              All
+            </button>
+            <button type="button" data-filter="data-ml" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+              Data &amp; ML
+            </button>
+            <button type="button" data-filter="eng-research" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+              Engineering &amp; Research
+            </button>
+          </div>
+        </div>
+
+        <!-- Projects Grid -->
+        <div id="projects-grid" class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          <!-- Project 1: Cryptocurrency Volatility Forecasting -->
+          <article data-category="data-ml" class="project-card reveal flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 hover:-translate-y-1 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">Data &amp; ML</span>
+              </div>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                Cryptocurrency Volatility Forecasting
+              </h3>
+              <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Time-series forecasting pipeline built with TensorFlow and Scikit-learn covering exploratory data analysis, feature engineering, and model evaluation.
+              </p>
+            </div>
+            <div class="mt-6">
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Python</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">TensorFlow</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Scikit-learn</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Time-Series</span>
+              </div>
+              <div class="flex items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs font-medium">
+                <!-- REPLACE: Project GitHub & Demo URLs -->
+                <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" class="text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  GitHub ↗
+                </a>
+                <a href="#projects" class="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  Demo ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2: FMCG Sales & KPI Analytics — Atliq Hardwares -->
+          <article data-category="data-ml" class="project-card reveal flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 hover:-translate-y-1 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">Data &amp; ML</span>
+              </div>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                FMCG Sales &amp; KPI Analytics — Atliq Hardwares
+              </h3>
+              <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                SQL analytics suite utilizing multi-table joins, Common Table Expressions (CTEs), and window functions for executive KPI reporting.
+              </p>
+            </div>
+            <div class="mt-6">
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">MySQL</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">CTEs</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Window Functions</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">KPI Reporting</span>
+              </div>
+              <div class="flex items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs font-medium">
+                <!-- REPLACE: Project GitHub & Demo URLs -->
+                <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" class="text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  GitHub ↗
+                </a>
+                <a href="#projects" class="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  Demo ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3: Construction Delay Modeling (PLS-SEM) -->
+          <article data-category="eng-research" class="project-card reveal flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 hover:-translate-y-1 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">Engineering &amp; Research</span>
+              </div>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                Construction Delay Modeling (PLS-SEM)
+              </h3>
+              <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Latent-variable structural modeling in SmartPLS quantifying delay drivers and critical path bottlenecks in construction workflows.
+              </p>
+            </div>
+            <div class="mt-6">
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">SmartPLS</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">PLS-SEM</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Project Management</span>
+              </div>
+              <div class="flex items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs font-medium">
+                <!-- REPLACE: Project GitHub & Paper/Demo URLs -->
+                <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" class="text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  GitHub ↗
+                </a>
+                <a href="#projects" class="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  Overview ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 4: National-Level Innovation Project — NITI Aayog -->
+          <article data-category="eng-research" class="project-card reveal flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 hover:-translate-y-1 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">Engineering &amp; Research</span>
+              </div>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                National-Level Innovation Project — NITI Aayog
+              </h3>
+              <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Nationally recognized technology prototype (May 2026) developed under the Atal Innovation Mission ecosystem.
+              </p>
+            </div>
+            <div class="mt-6">
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Innovation</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">NITI Aayog</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Prototyping</span>
+              </div>
+              <div class="flex items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs font-medium">
+                <!-- REPLACE: Project GitHub & Demo URLs -->
+                <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" class="text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  GitHub ↗
+                </a>
+                <a href="#projects" class="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  Demo ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 5: BSE 500 Equity Research & Portfolio Simulation -->
+          <article data-category="data-ml" class="project-card reveal flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 hover:-translate-y-1 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">Data &amp; ML</span>
+              </div>
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                BSE 500 Equity Research &amp; Portfolio Simulation
+              </h3>
+              <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Live-project simulated portfolio management and quantitative equity analysis conducted through Finlatics.
+              </p>
+            </div>
+            <div class="mt-6">
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Financial Analytics</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Python</span>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Excel</span>
+              </div>
+              <div class="flex items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs font-medium">
+                <!-- REPLACE: Project GitHub & Demo URLs -->
+                <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" class="text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  GitHub ↗
+                </a>
+                <a href="#projects" class="text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors">
+                  Demo ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. TECHNICAL SKILLS SECTION
+         =================================================================== -->
+    <section id="skills" class="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal">
+        <p class="font-mono text-xs uppercase tracking-widest text-cyan-600 dark:text-cyan-400">03 // Stack</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Technical Skills
+        </h2>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Category 1 -->
+        <div class="reveal p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-4">
+            Data Science &amp; ML
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Python</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Pandas</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">NumPy</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Matplotlib</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Scikit-learn</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">TensorFlow</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">MySQL</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">SmartPLS</span>
+          </div>
+        </div>
+
+        <!-- Category 2 -->
+        <div class="reveal p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-4">
+            BI &amp; Analytics
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Power BI</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Tableau</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Advanced Excel</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Google Analytics</span>
+          </div>
+        </div>
+
+        <!-- Category 3 -->
+        <div class="reveal p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-4">
+            Core Engineering
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">AutoCAD</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">STAAD.Pro</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Oracle Primavera P6</span>
+          </div>
+        </div>
+
+        <!-- Category 4 -->
+        <div class="reveal p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-4">
+            Dev &amp; Workflow
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">VS Code</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Google Colab</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">MySQL Workbench</span>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200">Git &amp; GitHub</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. LEADERSHIP & CERTIFICATIONS SECTION (2-Column Compact Layout)
+         =================================================================== -->
+    <section id="leadership" class="py-20 sm:py-24 border-t border-slate-200/80 dark:border-slate-800/70 bg-slate-100/50 dark:bg-slate-900/20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal">
+          <p class="font-mono text-xs uppercase tracking-widest text-cyan-600 dark:text-cyan-400">04 // Impact &amp; Credentials</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Leadership &amp; Certifications
+          </h2>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Column 1: Leadership -->
+          <div class="reveal p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-5">
+              <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+              Leadership &amp; Campus Roles
+            </h3>
+            <ul class="space-y-4 text-sm text-slate-600 dark:text-slate-400">
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">▹</span>
+                <div>
+                  <span class="font-medium text-slate-900 dark:text-slate-200">Core Placement Coordinator (CPC) &amp; SPOC</span> — Jadavpur University Placement Team (2026–27)
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">▹</span>
+                <div>
+                  <span class="font-medium text-slate-900 dark:text-slate-200">Sponsorship Secretary</span> — JU ACM Student Chapter (Synchronicity Season 2)
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">▹</span>
+                <div>
+                  <span class="font-medium text-slate-900 dark:text-slate-200">Core Member &amp; Sponsorship Lead</span> — E-Cell JU (E-Summit '25, secured 30% corporate sponsorships) &amp; Srijan '26
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Column 2: Certifications & Programs -->
+          <div class="reveal p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-5">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              Certifications &amp; Programs
+            </h3>
+            <ul class="space-y-4 text-sm text-slate-600 dark:text-slate-400">
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">▹</span>
+                <span class="font-medium text-slate-900 dark:text-slate-200">Data Analytics — PW Skills &amp; PwC / NSDC</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">▹</span>
+                <span class="font-medium text-slate-900 dark:text-slate-200">Google Analytics Certification</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">▹</span>
+                <span class="font-medium text-slate-900 dark:text-slate-200">McKinsey Forward Program</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">▹</span>
+                <span class="font-medium text-slate-900 dark:text-slate-200">Finlatics Data Science &amp; Equity Research</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. CONTACT SECTION
+         =================================================================== -->
+    <section id="contact" class="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center max-w-3xl mx-auto shadow-sm">
+        <p class="font-mono text-xs uppercase tracking-widest text-cyan-600 dark:text-cyan-400">05 // Connect</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Let's Talk Data, Research, or Engineering
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
+          Open to full-time 2027 opportunities, internships, and collaborative research in data analytics, quantitative modeling, and infrastructure engineering.
+        </p>
+
+        <!-- Copy Email + Social Actions -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <!-- REPLACE: Your real email address inside data-email and the span text -->
+          <button
+            id="copy-email-btn"
+            type="button"
+            data-email="barnik.ray@example.com"
+            class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-mono font-medium bg-slate-900 text-white dark:bg-cyan-600 dark:hover:bg-cyan-500 hover:bg-slate-800 transition-colors shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            <span id="copy-email-text">barnik.ray@example.com</span>
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- REPLACE: Your GitHub Profile URL -->
+            <a
+              href="https://github.com/yourusername"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-3 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            >
+              GitHub ↗
+            </a>
+            <!-- REPLACE: Your LinkedIn Profile URL -->
+            <a
+              href="https://linkedin.com/in/yourusername"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-3 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            >
+              LinkedIn ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <p>© 2026 Barnik Ray. All rights reserved.</p>
+      <p class="font-mono">Built with HTML &amp; Tailwind CSS — Ready for GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION (For Resume Placeholder & Copy Feedback)
+       ===================================================================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-xs px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-lg border border-slate-700/80 flex items-center gap-2.5"
+  >
+    <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- =====================================================================
+       VANILLA JAVASCRIPT (Theme, Menu, Filter, Copy, Scroll Reveal & Spy)
+       ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Toast Helper
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimeout;
+
+      function showToast(message) {
+        if (!toastEl || !toastMsg) return;
+        toastMsg.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-3');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-3');
+        }, 3000);
+      }
+
+      // 2. Light / Dark Theme Toggle (persisted in localStorage)
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          } catch (e) {
+            // Ignore storage errors in restricted environments
+          }
+        });
+      }
+
+      // 3. Mobile Hamburger Menu
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconMenu = document.getElementById('icon-menu');
+      const iconClose = document.getElementById('icon-close');
+
+      function toggleMobileMenu(forceClose = false) {
+        const isHidden = forceClose ? true : !mobileMenu.classList.contains('hidden');
+        if (isHidden) {
+          mobileMenu.classList.add('hidden');
+          iconMenu.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        } else {
+          mobileMenu.classList.remove('hidden');
+          iconMenu.classList.add('hidden');
+          iconClose.classList.remove('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => toggleMobileMenu(true));
+        });
+      }
+
+      // 4. Resume Placeholder Button Toast
+      const resumeBtn = document.getElementById('resume-btn');
+      if (resumeBtn) {
+        resumeBtn.addEventListener('click', (e) => {
+          if (resumeBtn.getAttribute('href') === '#resume') {
+            e.preventDefault();
+            showToast('Placeholder link: upload resume.pdf to your repo and update href="resume.pdf".');
+          }
+        });
+      }
+
+      // 5. Project Category Filter
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const projectCards = document.querySelectorAll('.project-card');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+
+          // Update active button styles
+          filterBtns.forEach((b) => {
+            b.classList.remove('bg-cyan-600', 'text-white', 'shadow-sm');
+            b.classList.add('text-slate-600', 'dark:text-slate-400');
+          });
+          btn.classList.add('bg-cyan-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+
+          // Filter project cards
+          projectCards.forEach((card) => {
+            const category = card.getAttribute('data-category');
+            if (filter === 'all' || category === filter) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // 6. Copy Email to Clipboard (iFrame-safe fallback using execCommand)
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      const copyEmailText = document.getElementById('copy-email-text');
+
+      if (copyEmailBtn && copyEmailText) {
+        copyEmailBtn.addEventListener('click', () => {
+          const email = copyEmailBtn.getAttribute('data-email');
+          const tempInput = document.createElement('textarea');
+          tempInput.value = email;
+          tempInput.setAttribute('readonly', '');
+          tempInput.style.position = 'absolute';
+          tempInput.style.left = '-9999px';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+
+          try {
+            document.execCommand('copy');
+            const originalText = copyEmailText.textContent;
+            copyEmailText.textContent = 'Copied!';
+            showToast('Email copied to clipboard.');
+            setTimeout(() => {
+              copyEmailText.textContent = originalText;
+            }, 2000);
+          } catch (err) {
+            showToast('Could not copy automatically. Email: ' + email);
+          } finally {
+            document.body.removeChild(tempInput);
+          }
+        });
+      }
+
+      // 7. Scroll Reveal Animation via IntersectionObserver
+      const revealElements = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealElements.forEach((el) => revealObserver.observe(el));
+      } else {
+        revealElements.forEach((el) => el.classList.add('visible'));
+      }
+
+      // 8. Active Section Highlighting in Sticky Nav
+      const sections = document.querySelectorAll('section[id]');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      if ('IntersectionObserver' in window) {
+        const spyObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach((link) => {
+                  link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                });
+              }
+            });
+          },
+          { rootMargin: '-35% 0px -55% 0px' }
+        );
+        sections.forEach((sec) => spyObserver.observe(sec));
+      }
+    });
+  </script>
+</body>
+</html>
