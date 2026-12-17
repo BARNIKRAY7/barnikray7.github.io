@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Barnik Ray — BR7 | Data × Structures</title>
-<meta name="description" content="Portfolio of Barnik Ray — Data Analytics and Construction Engineering, Jadavpur University '27.">
+<meta name="description" content="Portfolio of Barnik Ray — Data Analytics and Civil Engineering, Jadavpur University '27.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -196,7 +196,7 @@ footer h2{font-size:clamp(4rem,15vw,14rem)}
 <canvas id="gl"></canvas>
 <div id="bar"></div>
 <div id="cur"></div>
-<div id="logo" title="Drag me">BR<b>07</b></div>
+<div id="logo" title="Drag me">BR<b>7</b></div>
 <nav>
  <a href="#home">Home</a><a href="#experience">Journey</a><a href="#work">Work</a><a href="#stack">Stack</a><a href="#contact">Contact</a>
  <button id="menuBtn" aria-expanded="false" aria-controls="curtain">Menu</button>
@@ -230,8 +230,8 @@ footer h2{font-size:clamp(4rem,15vw,14rem)}
 </section>
 
 <div class="mq"><div>
- <span>Data Analytics ✦ Quantitative Modeling ✦ Construction Engineering ✦ Jadavpur University '27 ✦</span>
- <span>Data Analytics ✦ Quantitative Modeling ✦ Construction Engineering ✦ Jadavpur University '27 ✦</span>
+ <span>Data Analytics ✦ Quantitative Modeling ✦ Civil Engineering ✦ Jadavpur University '27 ✦</span>
+ <span>Data Analytics ✦ ML ✦ Civil Engineering ✦ Jadavpur University '27 ✦</span>
 </div></div>
 
 <section id="about" data-shape="1">
@@ -277,9 +277,9 @@ footer h2{font-size:clamp(4rem,15vw,14rem)}
  <div class="certs rv">
   <a href="https://www.credly.com/badges/660782f9-89ba-4f24-8dc9-6ffabcdbd836/linked_in_profile" target="_blank" rel="noopener"><small>McKinsey & Company ↗</small><h4>McKinsey Forward Program</h4><p>Structured problem-solving, analytical communication and adaptive leadership.</p></a>
   <a href="https://pwskills.com/learn/certificate/52d3c675-8411-43ab-9ed5-634eadaac559/?isCareerPath=true" target="_blank" rel="noopener"><small>PW Skills & PwC / NSDC ↗</small><h4>Data Analytics Career Path</h4><p>Python, SQL, Power BI, Tableau, Excel and end-to-end business analytics.</p></a>
-  <div><small>Finlatics</small><h4>Data Science & Equity Research</h4><p>Quantitative portfolio management and equity valuation across BSE 500 constituents.</p></div>
-  <div><small>Google</small><h4>Google Analytics Certification</h4><p>GA4 event tracking, funnel diagnostics and conversion attribution.</p></div>
- </div>
+  <a href="https://www.finlatics.com/credentialscheck" target="_blank" rel="noopener"><small>Finlatics ↗</small><h4>Data Science & Equity Research</h4><p>Quantitative portfolio management and equity valuation across BSE 500 constituents.</p></a>
+  <a href="https://drive.google.com/file/d/17JbB-ytBLhRnPXHScGS9aIJAvR3KuUXU/view" target="_blank" rel="noopener"><small>AIC-MIT ADT Incubator Forum · Nov 2021 ↗</small><h4>Student Innovator Program (SIP 4.0)</h4><p>8-week online innovation program with Devise Electronics, Makers Lab (Tech Mahindra) and AIM Team.</p></a>
+  <a href="https://skillshop.credential.net/2f4cef76-f0e4-4080-9aab-a9e0b982833f#acc.pnFH5Wj9" target="_blank" rel="noopener"><small>Google ↗</small><h4>Google Analytics Certification</h4><p>GA4 event tracking, funnel diagnostics and conversion attribution.</p></a>
 </section>
 </main>
 
@@ -398,7 +398,7 @@ const box=$('#skills'),M=$('#modal');let ci=0,ct=0,hold=false;
 /* inner to outer: category, diameter %, degrees per second */
 const RINGS=[['Core Engineering',42,9],['Tools & BI',66,-6.5],['Data & AI',90,4.5]];
 const nodes=[],ringEls=RINGS.map(r=>{const e=el('div','ring');e.style.width=e.style.height=r[1]+'%';box.append(e);return e});
-const core=el('div','core'),cn=el('div','','BR');cn.append(el('b','','07'));core.append(cn,el('small','',S.length+' TOOLS'));box.append(core);
+const core=el('div','core'),cn=el('div','','BR');cn.append(el('b','','7'));core.append(cn,el('small','',S.length+' TOOLS'));box.append(core);
 const pick=i=>{nodes.forEach(n=>n.b.classList.toggle('on',n.i==i));
  $('#info small').textContent=S[i][1]+' · click to inspect';$('#info h3').textContent=S[i][0];$('#info p').textContent=S[i][6]};
 RINGS.forEach((r,k)=>{const ids=S.map((s,i)=>i).filter(i=>S[i][1]==r[0]);
