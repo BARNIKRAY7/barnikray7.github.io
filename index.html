@@ -925,7 +925,7 @@ function frame(now){
  const ready=L.classList.contains('ready');
  if(!go&&L.classList.contains('go')){go=now;setTimeout(()=>fl.classList.add('on'),3200)}
  const u=go?Math.min(1,(now-go)/3600):0;
- st.textContent=go?'LIGHT-YEAR JUMP':ready?'WELCOME TO BR7s WORLD · JUMP ARMED':'CHARGING HYPERDRIVE // '+C.textContent+'%';
+ st.textContent=go?'LIGHT-YEAR JUMP':ready?'WELCOME TO BR7S WORLD · LETS JUMP':'CHARGING HYPERDRIVE // '+C.textContent+'%';
  x.clearRect(0,0,W,H);
  const speed=.1+(go?4.8*Math.pow(u,2.1):0),fov=Math.min(W,H)*.68,cx=W/2,cy=H/2;
  for(const s of stars){
@@ -941,8 +941,3 @@ function frame(now){
  x.globalAlpha=1;
 }
 requestAnimationFrame(frame);
-})();
-</script>
-<!-- ===== /INTRO ADD-ON ===== -->
-</body>
-</html>
