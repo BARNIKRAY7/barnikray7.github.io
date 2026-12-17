@@ -597,5 +597,109 @@ function loop(ms){
 requestAnimationFrame(loop);
 })();
 </script>
+<div id="signature-wrap" style="position:relative; z-index:20; display:flex; justify-content:center; padding:48px 0; pointer-events:auto;">
+  <svg id="live-signature" viewBox="0 0 400 356" width="230" height="205" fill="none"
+       xmlns="http://www.w3.org/2000/svg"
+       style="cursor:pointer; overflow:visible; filter:drop-shadow(0 0 10px rgba(255,214,0,0.45));"
+       title="Click to replay">
+    <!-- 1. Outer enclosing swirl leading into B stem -->
+    <path class="sig-path" stroke-width="5.2"
+          d="M 161 174 C 154 152, 130 152, 108 176 C 84 202, 68 242, 76 268 C 86 294, 132 296, 174 276 C 224 252, 270 192, 286 128 C 298 80, 276 42, 232 40 C 178 38, 134 84, 116 154 C 104 200, 112 248, 125 288" />
+    <!-- 2. "Barnik" + horizontal flourish -->
+    <path class="sig-path" stroke-width="5.6"
+          d="M 125 288 C 127 254, 135 214, 142 202 C 147 212, 141 220, 136 224 C 149 221, 148 232, 132 242 C 145 236, 156 224, 160 220 C 154 230, 152 238, 164 222 C 169 216, 173 216, 175 220 C 179 212, 182 208, 185 216 C 190 206, 195 198, 198 204 C 202 196, 206 188, 228 162 C 234 166, 222 182, 206 192 C 232 188, 258 186, 278 187 C 275 189, 272 190, 270 191" />
+    <!-- 3. Upper "i" accent stroke -->
+    <path class="sig-path" stroke-width="4.8"
+          d="M 193 173 C 197 174, 199 167, 200 166 C 198 176, 202 184, 206 189" />
+    <!-- 4. "Ray" + diagonal descender -->
+    <path class="sig-path" stroke-width="5.2"
+          d="M 189 258 C 190 242, 191 232, 193 226 C 202 214, 212 200, 215 198 C 211 210, 201 222, 194 228 C 204 226, 212 223, 218 218 C 224 212, 216 210, 214 218 C 212 224, 222 222, 228 214 C 230 218, 238 214, 246 202 C 234 224, 214 256, 199 289" />
+  </svg>
+</div>
+
+<style>
+  .sig-path {
+    stroke: #FFD600;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+
+<script>
+  (function () {
+    const DRAW_MS = 2400;   // Signing speed
+    const PAUSE_MS = 4000;  // 4s gap before signing again
+    const svg = document.getElementById('live-signature');
+    const paths = Array.from(svg.querySelectorAll('.sig-path'));
+
+    const lengths = paths.map(p => p.getTotalLength());
+    const totalLen = lengths.reduce((a, b) => a + b, 0);
+
+    let inView = false;
+    let rafId = null;
+    let timerId = null;
+
+    function reset() {
+      paths.forEach((p, i) => {
+        p.style.strokeDasharray = lengths[i];
+        p.style.strokeDashoffset = lengths[i];
+      });
+      svg.style.opacity = '1';
+    }
+
+    function stop() {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+    }
+
+    function play() {
+      stop();
+      reset();
+      const start = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - start) / DRAW_MS);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        let drawn = eased * totalLen;
+
+        for (let i = 0; i < paths.length; i++) {
+          const seg = Math.max(0, Math.min(lengths[i], drawn));
+          paths[i].style.strokeDashoffset = lengths[i] - seg;
+          drawn -= lengths[i];
+        }
+
+        if (t < 1) {
+          rafId = requestAnimationFrame(frame);
+        } else if (inView) {
+          timerId = setTimeout(() => {
+            if (!inView) return;
+            svg.style.transition = 'opacity 0.25s ease';
+            svg.style.opacity = '0';
+            timerId = setTimeout(() => {
+              svg.style.transition = 'none';
+              if (inView) play();
+            }, 260);
+          }, PAUSE_MS);
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    reset();
+
+    new IntersectionObserver((entries) => {
+      inView = entries[0].isIntersecting;
+      if (inView) {
+        play();
+      } else {
+        stop();
+        reset();
+      }
+    }, { threshold: 0.1 }).observe(svg);
+
+    svg.addEventListener('click', play);
+  })();
+</script>
 </body>
 </html> 
